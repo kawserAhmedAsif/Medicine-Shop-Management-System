@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Sales Reports - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Daily &amp; Monthly Sales Reports</h1>
+    <form method="GET" class="inline-form">
+        <label>Daily Date:</label>
+        <input type="date" name="date" value="{{ daily.date }}">
+        <label>Month:</label>
+        <input type="month" name="month" value="{{ monthly.year_month }}">
+        <button type="submit" class="btn btn-sm btn-primary">Generate</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Daily Sales Summary ({{ daily.date }})</h2>
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Invoices</div><div class="kpi-value">{{ daily.sales_count }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">{{ "%.2f"|format(daily.total_revenue) }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Discount</div><div class="kpi-value">{{ "%.2f"|format(daily.total_discount) }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Estimated Profit</div><div class="kpi-value">{{ "%.2f"|format(daily.estimated_profit) }}</div></div>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Date/Time</th>
+                <th>Customer</th>
+                <th>Staff</th>
+                <th>Discount</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in daily.sales %}
+            <tr>
+                <td>#{{ s.id }}</td>
+                <td>{{ s.date }}</td>
+                <td>{{ s.customer_name }}</td>
+                <td>{{ s.staff_name }}</td>
+                <td>{{ "%.2f"|format(s.discount) }}</td>
+                <td>{{ "%.2f"|format(s.total) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="muted">No sales recorded on {{ daily.date }}.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Monthly Sales Summary ({{ monthly.year_month }})</h2>
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Monthly Invoices</div><div class="kpi-value">{{ monthly.total_invoices }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Monthly Revenue</div><div class="kpi-value">{{ "%.2f"|format(monthly.total_revenue) }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Monthly COGS</div><div class="kpi-value">{{ "%.2f"|format(monthly.total_cogs) }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Estimated Profit</div><div class="kpi-value">{{ "%.2f"|format(monthly.estimated_profit) }}</div></div>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Invoices</th>
+                <th>Discounts</th>
+                <th>Revenue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in monthly.daily_breakdown %}
+            <tr>
+                <td>{{ d.sale_day }}</td>
+                <td>{{ d.invoice_count }}</td>
+                <td>{{ "%.2f"|format(d.total_discount) }}</td>
+                <td>{{ "%.2f"|format(d.total_revenue) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="muted">No sales recorded in {{ monthly.year_month }}.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
