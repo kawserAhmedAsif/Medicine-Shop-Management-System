@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Sales History - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Sales History</h1>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('sales.sales_page') }}">+ New Sale</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Date &amp; Time</th>
+                <th>Customer</th>
+                <th>Staff</th>
+                <th>Batch Lines</th>
+                <th>Subtotal</th>
+                <th>Discount</th>
+                <th>Total</th>
+                <th>Invoice</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sales %}
+            <tr>
+                <td>#{{ s.id }}</td>
+                <td>{{ s.date }}</td>
+                <td>{{ s.customer_name }}</td>
+                <td>{{ s.staff_name }}</td>
+                <td>{{ s.line_count }}</td>
+                <td>{{ "%.2f"|format(s.subtotal) }}</td>
+                <td>{{ "%.2f"|format(s.discount) }}</td>
+                <td><strong>{{ "%.2f"|format(s.total) }}</strong></td>
+                <td><a class="btn btn-sm btn-outline" href="{{ url_for('sales.invoice', sale_id=s.id) }}">View / Print</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="muted">No sales recorded yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

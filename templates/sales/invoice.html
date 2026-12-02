@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ invoice.id }} - MSMS{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sales.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page-header no-print">
+    <h1>Sales Invoice #{{ invoice.id }}</h1>
+    <div class="inline-form">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print Invoice</button>
+        <a class="btn btn-outline" href="{{ url_for('sales.sales_page') }}">New Sale</a>
+    </div>
+</div>
+
+<div class="card invoice-sheet">
+    <div class="invoice-header">
+        <div>
+            <h2>Medicine Shop Management System</h2>
+            <p class="muted">Official Pharmacy Sales Receipt</p>
+        </div>
+        <div class="invoice-meta">
+            <div><strong>Invoice #:</strong> {{ invoice.id }}</div>
+            <div><strong>Date:</strong> {{ invoice.date }}</div>
+            <div><strong>Customer:</strong> {{ invoice.customer_name }}</div>
+            <div><strong>Served By:</strong> {{ invoice.staff_name }}</div>
+        </div>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Medicine</th>
+                <th>Batch No</th>
+                <th>Expiry Date</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Line Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice["items"] %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.medicine_name }} ({{ item.brand }} {{ item.strength }})</td>
+                <td>{{ item.batch_no }}</td>
+                <td>{{ item.expiry_date }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ "%.2f"|format(item.unit_price) }}</td>
+                <td>{{ "%.2f"|format(item.line_total) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="invoice-totals">
+        <div class="summary-row"><span>Subtotal:</span><span>{{ "%.2f"|format(invoice.subtotal) }}</span></div>
+        <div class="summary-row"><span>Discount:</span><span>-{{ "%.2f"|format(invoice.discount) }}</span></div>
+        <div class="summary-row total-row"><span>Total Paid:</span><span>{{ "%.2f"|format(invoice.total) }}</span></div>
+    </div>
+
+    <p class="invoice-footer muted">All medicines dispensed using FEFO (First Expired, First Out) validation. Thank you!</p>
+</div>
+{% endblock %}
