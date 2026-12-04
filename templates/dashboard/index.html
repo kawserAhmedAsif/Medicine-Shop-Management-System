@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard &amp; Alerts</h1>
+    <form method="GET" class="inline-form">
+        <label for="days">Near-Expiry Window (days):</label>
+        <input type="number" id="days" name="days" min="1" max="365" value="{{ summary.near_expiry_days }}" class="input-sm">
+        <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+    </form>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Medicines</div>
+        <div class="kpi-value">{{ summary.total_medicines }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Valid Stock Units</div>
+        <div class="kpi-value">{{ summary.total_valid_units }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Today's Sales ({{ summary.today_sales_count }})</div>
+        <div class="kpi-value">{{ "%.2f"|format(summary.today_revenue) }}</div>
+    </div>
+    <div class="kpi-card kpi-warning">
+        <div class="kpi-label">Low-Stock Alerts</div>
+        <div class="kpi-value">{{ summary.low_stock_alerts|length }}</div>
+    </div>
+    <div class="kpi-card kpi-warning">
+        <div class="kpi-label">Near-Expiry Batches</div>
+        <div class="kpi-value">{{ summary.near_expiry_alerts|length }}</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+        <div class="kpi-label">Expired Batches</div>
+        <div class="kpi-value">{{ summary.expired_batch_alerts|length }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Low-Stock Alerts</h2>
+    {% if summary.low_stock_alerts %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Brand / Strength</th>
+                <th>Category</th>
+                <th>Valid Stock</th>
+                <th>Min Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in summary.low_stock_alerts %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.brand }} ({{ item.strength }})</td>
+                <td>{{ item.category_name }}</td>
+                <td><span class="badge badge-danger">{{ item.valid_stock }}</span></td>
+                <td>{{ item.min_stock }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">All medicines meet their minimum stock levels.</p>
+    {% endif %}
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Near-Expiry Alerts (Next {{ summary.near_expiry_days }} Days)</h2>
+        {% if summary.near_expiry_alerts %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Batch</th>
+                    <th>Qty</th>
+                    <th>Expiry Date</th>
+                    <th>Days Left</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in summary.near_expiry_alerts %}
+                <tr>
+                    <td>{{ b.medicine_name }} ({{ b.strength }})</td>
+                    <td>{{ b.batch_no }}</td>
+                    <td>{{ b.quantity }}</td>
+                    <td>{{ b.expiry_date }}</td>
+                    <td><span class="badge badge-warning">{{ b.days_left }}d</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No batches expiring within {{ summary.near_expiry_days }} days.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Expired Batch Alerts (Blocked from Sale)</h2>
+        {% if summary.expired_batch_alerts %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Batch</th>
+                    <th>Qty</th>
+                    <th>Expired On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in summary.expired_batch_alerts %}
+                <tr>
+                    <td>{{ b.medicine_name }} ({{ b.strength }})</td>
+                    <td>{{ b.batch_no }}</td>
+                    <td>{{ b.quantity }}</td>
+                    <td><span class="badge badge-danger">{{ b.expiry_date }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No expired batches with remaining stock.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
