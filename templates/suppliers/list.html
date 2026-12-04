@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Suppliers - MSMS{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/purchases.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Supplier Management</h1>
+    <form method="GET" class="inline-form">
+        <input type="text" id="supplier-search" name="q" value="{{ search }}" placeholder="Search name, phone, address...">
+        <button type="submit" class="btn btn-sm btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Add New Supplier</h2>
+        <form method="POST">
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label for="name">Supplier Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g., Beximco Pharma Distributors">
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" required placeholder="e.g., 017XXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea id="address" name="address" rows="3" required placeholder="Full office/warehouse address"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Supplier</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Registered Suppliers</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Purchases</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="supplier-table-body">
+                {% for s in suppliers %}
+                <tr>
+                    <td><strong>{{ s.name }}</strong></td>
+                    <td>{{ s.phone }}</td>
+                    <td>{{ s.address }}</td>
+                    <td>{{ s.purchase_count }} ({{ "%.2f"|format(s.total_purchased) }})</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline" href="{{ url_for('purchases.supplier_edit', supplier_id=s.id) }}">Edit</a>
+                        <form method="POST" class="inline-form" onsubmit="return confirm('Delete supplier {{ s.name }}?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="supplier_id" value="{{ s.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="muted">No suppliers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/purchases.js') }}"></script>
+{% endblock %}

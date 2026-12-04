@@ -1,0 +1,16 @@
+.purchase-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.purchase-grand-total {
+    font-size: 1.15rem;
+    color: #154360;
+}
+#purchase-items-table input,
+#purchase-items-table select {
+    min-width: 90px;
+}

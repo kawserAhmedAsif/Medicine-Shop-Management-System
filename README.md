@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MSMS — Kawser Ahmed Asif's Modules
 **Assigned Modules:** Core Flask App & Shared SQLite Schema, Login/Logout & RBAC, Medicine Category Management, Medicine Inventory & Batch Management, Minimum Stock Management, Dashboard & Alerts (Low-Stock, Near-Expiry, Expired), Sales/Stock/Daily/Monthly Reports.
 
@@ -103,3 +104,6 @@ python -m unittest tests/test_kawser_modules.py -v
 ```bash
 python -m unittest discover -s tests -v
 ```
+=======
+# Medicine-Shop-Management-System
+>>>>>>> 0eb6257f4988edbcb507f4194161a32c54199398
