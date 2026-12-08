@@ -5,6 +5,7 @@ from modules.purchases.services import (
     create_supplier,
     delete_supplier,
     get_purchase_detail,
+    get_purchase_summary,
     get_supplier,
     list_purchases,
     list_suppliers,
@@ -156,6 +157,50 @@ class TestJoachimPurchasesModule(unittest.TestCase):
         self.assertEqual(len(list_purchases(self.conn)), 0)
         batch = self.conn.execute("SELECT * FROM batches WHERE batch_no = 'GOOD-01'").fetchone()
         self.assertIsNone(batch)
+
+
+    def test_purchase_summary_with_filters_and_equal_costs(self):
+        sid = create_supplier(
+            self.conn, "Summary Test Supplier", "01700000000", "Dhaka"
+        )
+
+        for purchase_date, batch_no in [
+            ("2026-11-28", "SUM-01"),
+            ("2026-11-30", "SUM-02"),
+        ]:
+            record_purchase(
+                self.conn,
+                supplier_id=sid,
+                purchase_date=purchase_date,
+                created_by=self.manager_id,
+                items=[
+                    {
+                        "medicine_id": self.med_id,
+                        "batch_no": batch_no,
+                        "quantity": 10,
+                        "expiry_date": "2027-12-31",
+                        "unit_cost": 5.0,
+                        "selling_price": 8.0,
+                    }
+                ],
+            )
+
+        summary = get_purchase_summary(self.conn, supplier_id=sid)
+
+        self.assertEqual(summary["total_purchases"], 2)
+        self.assertEqual(summary["total_cost"], 100.0)
+        self.assertEqual(summary["total_units"], 20)
+
+        filtered = get_purchase_summary(
+            self.conn,
+            supplier_id=sid,
+            start_date="2026-11-30",
+            end_date="2026-11-30",
+        )
+
+        self.assertEqual(filtered["total_purchases"], 1)
+        self.assertEqual(filtered["total_cost"], 50.0)
+        self.assertEqual(filtered["total_units"], 10)
 
 
 if __name__ == "__main__":
