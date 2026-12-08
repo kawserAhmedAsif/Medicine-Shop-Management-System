@@ -1,3 +1,4 @@
+
 from datetime import date
 from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, session, url_for
 from database import get_db
@@ -7,6 +8,7 @@ from modules.purchases.services import (
     create_supplier,
     delete_supplier,
     get_purchase_detail,
+    get_purchase_summary,
     get_supplier,
     list_medicines_for_purchase,
     list_purchases,
@@ -140,12 +142,28 @@ def purchase_history():
     supplier_id = request.args.get("supplier_id", type=int)
     start_date = request.args.get("start_date") or None
     end_date = request.args.get("end_date") or None
-    purchases = list_purchases(db, supplier_id=supplier_id, start_date=start_date, end_date=end_date)
+
+    purchases = list_purchases(
+        db,
+        supplier_id=supplier_id,
+        start_date=start_date,
+        end_date=end_date,
+    )
+
+    summary = get_purchase_summary(
+        db,
+        supplier_id=supplier_id,
+        start_date=start_date,
+        end_date=end_date,
+    )
+
     suppliers = list_suppliers(db)
+
     return render_template(
         "purchases/history.html",
         purchases=purchases,
         suppliers=suppliers,
+        summary=summary,
         selected_supplier=supplier_id,
         start_date=start_date or "",
         end_date=end_date or "",
