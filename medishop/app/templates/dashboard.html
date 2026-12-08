@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <div class="stat"><span>Medicines</span><strong>{{ s.total_medicines }}</strong></div>
+  <div class="stat"><span>Total sales</span><strong>{{ s.total_sales }}</strong></div>
+  <div class="stat"><span>Total revenue</span><strong>{{ s.total_revenue|money }}</strong></div>
+  <div class="stat"><span>Today</span><strong>{{ s.today_revenue|money }}</strong></div>
+  <div class="stat"><span>This month</span><strong>{{ s.month_revenue|money }}</strong></div>
+  <div class="stat warn"><span>Low stock</span><strong>{{ s.low_stock|length }}</strong></div>
+  <div class="stat bad"><span>Expired batches</span><strong>{{ s.expired|length }}</strong></div>
+  <div class="stat warn"><span>Near expiry</span><strong>{{ s.near_expiry|length }}</strong></div>
+</div>
+<div class="card"><h2>Revenue - last 7 days</h2>
+<svg viewBox="0 0 420 170" class="chart" role="img" aria-label="Revenue for the last 7 days">
+{% for d, v in s.chart %}
+  {% set h = (v / chart_max * 110)|round(0)|int %}
+  <rect x="{{ 15 + loop.index0 * 58 }}" y="{{ 125 - h }}" width="40" height="{{ h }}" class="bar"></rect>
+  <text x="{{ 35 + loop.index0 * 58 }}" y="{{ 120 - h }}" text-anchor="middle" class="lbl">{{ (v/100)|round(0)|int }}</text>
+  <text x="{{ 35 + loop.index0 * 58 }}" y="145" text-anchor="middle" class="lbl">{{ d[5:] }}</text>
+{% endfor %}
+</svg></div>
+<div class="grid2">
+<div class="card"><h2>Low-stock medicines</h2>
+{% if s.low_stock %}<table><tr><th>Medicine</th><th>Valid stock</th><th>Minimum</th></tr>
+{% for m in s.low_stock %}<tr><td><a href="{{ url_for('inventory.medicine_detail', mid=m.id) }}">{{ m.name }} {{ m.strength }}</a></td><td>{{ m.valid_stock }}</td><td>{{ m.min_stock }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No low-stock medicines.</p>{% endif %}</div>
+<div class="card"><h2>Expired batches (with stock)</h2>
+{% if s.expired %}<table><tr><th>Medicine</th><th>Batch</th><th>Qty</th><th>Expired</th></tr>
+{% for b in s.expired %}<tr class="row-bad"><td>{{ b.medicine }}</td><td>{{ b.batch_no }}</td><td>{{ b.quantity }}</td><td>{{ b.expiry_date }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No expired stock.</p>{% endif %}</div>
+<div class="card"><h2>Near expiry (30 days)</h2>
+{% if s.near_expiry %}<table><tr><th>Medicine</th><th>Batch</th><th>Qty</th><th>Expires</th></tr>
+{% for b in s.near_expiry %}<tr class="row-warn"><td>{{ b.medicine }}</td><td>{{ b.batch_no }}</td><td>{{ b.quantity }}</td><td>{{ b.expiry_date }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">Nothing expires soon.</p>{% endif %}</div>
+<div class="card"><h2>Recent sales</h2>
+{% if s.recent_sales %}<table><tr><th>Invoice</th><th>Date</th><th>Total</th></tr>
+{% for x in s.recent_sales %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=x.id) }}">{{ x.invoice_no }}</a></td><td>{{ x.sale_date }}</td><td>{{ x.total|money }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No sales yet.</p>{% endif %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>&#10010; MediShop</h1>
+  <p class="muted">Medicine Shop Management System - please sign in.</p>
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" required maxlength="50" autocomplete="username" autofocus>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required maxlength="200" autocomplete="current-password">
+    <button class="btn primary">Sign in</button>
+  </form>
+</div>
+{% endblock %}

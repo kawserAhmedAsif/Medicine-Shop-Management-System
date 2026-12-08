@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Medicines{% endblock %}
+{% block content %}
+<div class="bar-row"><h1>Medicines</h1>
+{% if g.user.role == 'manager' %}<a class="btn primary" href="{{ url_for('inventory.medicine_new') }}">+ Add medicine</a>{% endif %}</div>
+<form method="get" class="filters">
+  <label class="sr" for="q">Search</label><input id="q" name="q" value="{{ q }}" placeholder="Search name, generic, brand">
+  <label class="sr" for="category">Category</label>
+  <select id="category" name="category"><option value="">All categories</option>
+  {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if cat == c.id|string }}>{{ c.name }}</option>{% endfor %}</select>
+  <label class="sr" for="status">Status</label>
+  <select id="status" name="status"><option value="">All</option><option value="low" {{ 'selected' if status=='low' }}>Low stock</option><option value="expired" {{ 'selected' if status=='expired' }}>Has expired stock</option></select>
+  <button class="btn">Filter</button>
+</form>
+<div class="card scroll">
+{% if medicines %}
+<table><tr><th>Name</th><th>Strength</th><th>Brand</th><th>Category</th><th>Valid stock</th><th>Min</th><th>Next expiry</th><th>Status</th></tr>
+{% for m in medicines %}<tr>
+<td><a href="{{ url_for('inventory.medicine_detail', mid=m.id) }}">{{ m.name }}</a><br><small>{{ m.generic_name or '' }}</small></td>
+<td>{{ m.strength }}</td><td>{{ m.brand }}</td><td>{{ m.category or '-' }}</td><td>{{ m.valid_stock }}</td><td>{{ m.min_stock }}</td><td>{{ m.next_expiry or '-' }}</td>
+<td>{% if m.valid_stock <= m.min_stock %}<span class="tag warn">Low</span>{% else %}<span class="tag ok">OK</span>{% endif %}
+{% if m.expired_stock > 0 %}<span class="tag bad">Expired stock</span>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No medicines found.</p>{% endif %}
+</div>
+{% endblock %}

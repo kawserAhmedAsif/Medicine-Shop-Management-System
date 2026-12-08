@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}MediShop{% endblock %} - MediShop</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+{% if g.user %}
+<div class="layout">
+  <input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Toggle menu">
+  <label for="navtoggle" class="hamburger" aria-hidden="true">&#9776; Menu</label>
+  <aside class="sidebar">
+    <div class="brand">&#10010; MediShop</div>
+    <nav aria-label="Main">
+      <a href="{{ url_for('reports.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('inventory.medicines') }}">Medicines</a>
+      <a href="{{ url_for('inventory.categories') }}">Categories</a>
+      {% if g.user.role in ('manager','staff') %}<a href="{{ url_for('sales.sale_new') }}">New sale</a>{% endif %}
+      <a href="{{ url_for('sales.sales_list') }}">Sales history</a>
+      {% if g.user.role == 'manager' %}
+      <a href="{{ url_for('partners.suppliers') }}">Suppliers</a>
+      <a href="{{ url_for('partners.purchases') }}">Purchases</a>
+      {% endif %}
+      {% if g.user.role in ('manager','admin') %}
+      <a href="{{ url_for('reports.reports') }}">Reports</a>
+      <a href="{{ url_for('reports.inventory_history') }}">Stock history</a>
+      {% endif %}
+      {% if g.user.role == 'admin' %}
+      <a href="{{ url_for('admin.users') }}">Users</a>
+      <a href="{{ url_for('admin.logs') }}">Activity log</a>
+      {% endif %}
+    </nav>
+    <div class="userbox">
+      <strong>{{ g.user.full_name }}</strong>
+      <span class="badge">{{ g.user.role }}</span>
+      <a href="{{ url_for('auth.change_password') }}">Change password</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">Sign out</button></form>
+    </div>
+  </aside>
+  <main class="content">
+{% else %}
+  <main class="content solo">
+{% endif %}
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    <footer class="foot">MediShop (MSMS) &middot; Software Engineering Lab project &middot; {{ TEAM|join(', ') }}</footer>
+  </main>
+{% if g.user %}</div>{% endif %}
+</body>
+</html>

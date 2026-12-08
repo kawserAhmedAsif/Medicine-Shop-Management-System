@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Stock history{% endblock %}
+{% block content %}
+<h1>Inventory transaction history</h1>
+<div class="card scroll">{% if rows %}<table><tr><th>When</th><th>Medicine</th><th>Batch</th><th>Type</th><th>Qty</th><th>Balance</th><th>By</th><th>Note</th></tr>
+{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.medicine }}</td><td>{{ r.batch_no }}</td><td>{{ r.tx_type }}</td><td>{{ r.quantity }}</td><td>{{ r.balance_after }}</td><td>{{ r.full_name or '-' }}</td><td>{{ r.note or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No stock movements yet.</p>{% endif %}</div>
+{% endblock %}

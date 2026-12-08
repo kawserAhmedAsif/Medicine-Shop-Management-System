@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Sales history{% endblock %}
+{% block content %}
+<h1>Sales history</h1>
+<div class="card scroll">{% if sales %}<table><tr><th>Invoice</th><th>Date</th><th>Cashier</th><th>Customer</th><th>Total</th></tr>
+{% for s in sales %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=s.id) }}">{{ s.invoice_no }}</a></td><td>{{ s.sale_date }}</td><td>{{ s.full_name }}</td><td>{{ s.customer_name or '-' }}</td><td>{{ s.total|money }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No sales yet.</p>{% endif %}</div>
+{% endblock %}

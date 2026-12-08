@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}New purchase{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/purchase.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>New purchase</h1>
+{% if not suppliers or not meds %}<div class="card"><p class="empty">You need at least one supplier and one medicine before recording a purchase.</p></div>{% else %}
+<form method="post" class="card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="supplier_id">Supplier *</label>
+<select id="supplier_id" name="supplier_id" required><option value="">Choose...</option>
+{% for s in suppliers %}<option value="{{ s.id }}" {{ 'selected' if form.get('supplier_id') == s.id|string }}>{{ s.name }}</option>{% endfor %}</select>
+<label for="note">Note</label><input id="note" name="note" maxlength="200" value="{{ form.get('note','') }}">
+<div class="scroll"><table id="lines"><thead><tr><th>Medicine</th><th>Batch no.</th><th>Expiry</th><th>Qty</th><th>Unit cost</th><th>Selling price</th><th></th></tr></thead>
+<tbody id="lines-body">
+{% set mids = form.getlist('medicine_id[]') if form.getlist is defined else [] %}
+{% for i in range([mids|length, 1]|max) %}
+<tr class="line">
+<td><select name="medicine_id[]" required aria-label="Medicine"><option value="">Choose...</option>
+{% for m in meds %}<option value="{{ m.id }}" {{ 'selected' if mids and mids[i] == m.id|string }}>{{ m.name }} {{ m.strength }} {{ m.brand }}</option>{% endfor %}</select></td>
+<td><input name="batch_no[]" required maxlength="40" aria-label="Batch number" value="{{ form.getlist('batch_no[]')[i] if mids else '' }}"></td>
+<td><input name="expiry_date[]" type="date" required aria-label="Expiry date" value="{{ form.getlist('expiry_date[]')[i] if mids else '' }}"></td>
+<td><input name="quantity[]" type="number" min="1" required aria-label="Quantity" value="{{ form.getlist('quantity[]')[i] if mids else '' }}"></td>
+<td><input name="unit_cost[]" required size="8" aria-label="Unit cost" value="{{ form.getlist('unit_cost[]')[i] if mids else '' }}"></td>
+<td><input name="selling_price[]" required size="8" aria-label="Selling price" value="{{ form.getlist('selling_price[]')[i] if mids else '' }}"></td>
+<td><button type="button" class="btn small danger remove-line">Remove</button></td></tr>
+{% endfor %}
+</tbody></table></div>
+<p><button type="button" class="btn" id="add-line">+ Add another medicine</button></p>
+<button class="btn primary">Save purchase</button> <a class="btn" href="{{ url_for('partners.purchases') }}">Cancel</a>
+</form>{% endif %}
+{% endblock %}

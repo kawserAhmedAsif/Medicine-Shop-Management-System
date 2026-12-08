@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Purchase #{{ p.id }}{% endblock %}
+{% block content %}
+<h1>Purchase #{{ p.id }}</h1>
+<div class="card"><p>Supplier: {{ p.supplier }} &middot; Date: {{ p.purchase_date }} &middot; Recorded by: {{ p.recorded_by }}</p>{% if p.note %}<p>Note: {{ p.note }}</p>{% endif %}</div>
+<div class="card scroll"><table><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Unit cost</th><th>Line total</th></tr>
+{% for i in items %}<tr><td>{{ i.medicine }} {{ i.strength }}</td><td>{{ i.batch_no }}</td><td>{{ i.expiry_date }}</td><td>{{ i.quantity }}</td><td>{{ i.unit_cost|money }}</td><td>{{ (i.quantity * i.unit_cost)|money }}</td></tr>{% endfor %}
+<tr><th colspan="5">Total</th><th>{{ p.total_cost|money }}</th></tr></table></div>
+{% endblock %}
