@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}User Management - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>User &amp; Role Management</h1>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Create New User</h2>
+        <form method="POST" action="{{ url_for('auth.manage_users') }}">
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" minlength="4" required>
+            </div>
+            <div class="form-group">
+                <label for="role">Role</label>
+                <select id="role" name="role" required>
+                    {% for r in roles %}
+                        <option value="{{ r }}">{{ r|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Existing Users</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>
+                        <form method="POST" class="inline-form">
+                            <input type="hidden" name="action" value="update_role">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            <select name="role" onchange="this.form.submit()">
+                                {% for r in roles %}
+                                    <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r|capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                    <td>{{ u.created_at }}</td>
+                    <td>
+                        {% if u.id != current_user.id %}
+                        <form method="POST" class="inline-form" onsubmit="return confirm('Delete user {{ u.username }}?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                        {% else %}
+                        <span class="muted">Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Stock &amp; Expiry Reports - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Stock &amp; Expiry Report (As of {{ report.as_of }})</h1>
+    <form method="GET" class="inline-form">
+        <label>Expiry Window (days):</label>
+        <input type="number" name="days" min="1" max="365" value="{{ report.near_expiry_days }}" class="input-sm">
+        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+    </form>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Tracked Medicines</div><div class="kpi-value">{{ report.stock_items|length }}</div></div>
+    <div class="kpi-card kpi-warning"><div class="kpi-label">Low-Stock Items</div><div class="kpi-value">{{ report.low_stock_items|length }}</div></div>
+    <div class="kpi-card kpi-danger"><div class="kpi-label">Expired / Near-Expiry Batches</div><div class="kpi-value">{{ report.expiry_items|length }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Valid Inventory Value</div><div class="kpi-value">{{ "%.2f"|format(report.total_inventory_value) }}</div></div>
+</div>
+
+<div class="card">
+    <h2>Current Stock Report</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Category</th>
+                <th>Valid Stock</th>
+                <th>Expired Stock</th>
+                <th>Min Stock</th>
+                <th>Cost Value</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in report.stock_items %}
+            <tr>
+                <td>{{ item.name }} ({{ item.brand }} {{ item.strength }})</td>
+                <td>{{ item.category_name }}</td>
+                <td>{{ item.valid_stock }}</td>
+                <td>{{ item.expired_stock }}</td>
+                <td>{{ item.min_stock }}</td>
+                <td>{{ "%.2f"|format(item.stock_cost_value) }}</td>
+                <td>
+                    {% if item.is_low_stock %}
+                        <span class="badge badge-danger">Low Stock</span>
+                    {% else %}
+                        <span class="badge badge-success">OK</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Expired &amp; Near-Expiry Batch Report</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Batch No</th>
+                <th>Qty</th>
+                <th>Expiry Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in report.expiry_items %}
+            <tr>
+                <td>{{ b.medicine_name }} ({{ b.strength }})</td>
+                <td>{{ b.batch_no }}</td>
+                <td>{{ b.quantity }}</td>
+                <td>{{ b.expiry_date }}</td>
+                <td>
+                    <span class="badge {% if b.status == 'Expired' %}badge-danger{% else %}badge-warning{% endif %}">
+                        {{ b.status }}
+                    </span>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted">No expired or near-expiry batches found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
