@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<form method="get" class="filters">
+  <label class="sr" for="type">Report</label>
+  <select id="type" name="type">
+    {% for k, n in [('sales','Sales / revenue'),('purchases','Purchases'),('inventory','Inventory'),('expiry','Expiry'),('lowstock','Low stock')] %}
+    <option value="{{ k }}" {{ 'selected' if kind == k }}>{{ n }}</option>{% endfor %}</select>
+  <label class="sr" for="period">Period</label>
+  <select id="period" name="period">{% for p in ['daily','weekly','monthly'] %}<option value="{{ p }}" {{ 'selected' if period == p }}>{{ p|capitalize }}</option>{% endfor %}</select>
+  <label class="sr" for="start">From</label><input id="start" type="date" name="start" value="{{ start }}">
+  <label class="sr" for="end">To</label><input id="end" type="date" name="end" value="{{ end }}">
+  <button class="btn primary">Show</button>
+</form>
+{% if error %}<div class="flash error">{{ error }}</div>{% elif data is not none %}
+<div class="card scroll">
+{% if kind == 'sales' %}
+  {% if data %}<table><tr><th>Period</th><th>Invoices</th><th>Subtotal</th><th>Discount</th><th>Revenue</th><th>Est. profit</th></tr>
+  {% for r in data %}<tr><td>{{ r.period }}</td><td>{{ r.invoices }}</td><td>{{ r.subtotal|money }}</td><td>{{ r.discount|money }}</td><td>{{ r.revenue|money }}</td><td>{{ r.est_profit|money }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No sales in this range.</p>{% endif %}
+{% elif kind == 'purchases' %}
+  {% if data %}<table><tr><th>#</th><th>Date</th><th>Supplier</th><th>Lines</th><th>Total cost</th></tr>
+  {% for r in data %}<tr><td>{{ r.id }}</td><td>{{ r.purchase_date }}</td><td>{{ r.supplier }}</td><td>{{ r.lines }}</td><td>{{ r.total_cost|money }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No purchases in this range.</p>{% endif %}
+{% elif kind == 'inventory' %}
+  {% if data %}<table><tr><th>Medicine</th><th>Valid stock</th><th>Expired stock</th><th>Stock value (cost)</th></tr>
+  {% for r in data %}<tr><td>{{ r.name }} {{ r.strength }} {{ r.brand }}</td><td>{{ r.valid_stock }}</td><td>{{ r.expired_stock }}</td><td>{{ r.stock_value|money }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No medicines.</p>{% endif %}
+{% elif kind == 'expiry' %}
+  <h2>Expired (with stock)</h2>
+  {% if data[0] %}<table><tr><th>Medicine</th><th>Batch</th><th>Qty</th><th>Expired on</th></tr>{% for b in data[0] %}<tr class="row-bad"><td>{{ b.medicine }}</td><td>{{ b.batch_no }}</td><td>{{ b.quantity }}</td><td>{{ b.expiry_date }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">None.</p>{% endif %}
+  <h2>Near expiry</h2>
+  {% if data[1] %}<table><tr><th>Medicine</th><th>Batch</th><th>Qty</th><th>Expires</th></tr>{% for b in data[1] %}<tr class="row-warn"><td>{{ b.medicine }}</td><td>{{ b.batch_no }}</td><td>{{ b.quantity }}</td><td>{{ b.expiry_date }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">None.</p>{% endif %}
+{% elif kind == 'lowstock' %}
+  {% if data %}<table><tr><th>Medicine</th><th>Valid stock</th><th>Minimum</th></tr>{% for m in data %}<tr><td>{{ m.name }} {{ m.strength }}</td><td>{{ m.valid_stock }}</td><td>{{ m.min_stock }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No low-stock medicines.</p>{% endif %}
+{% endif %}
+</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<h1>Activity log</h1>
+<div class="card scroll">{% if rows %}<table><tr><th>When</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr>
+{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.username or '-' }}</td><td>{{ r.action }}</td><td>{{ r.details }}</td><td>{{ r.ip_address or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No activity yet.</p>{% endif %}</div>
+{% endblock %}

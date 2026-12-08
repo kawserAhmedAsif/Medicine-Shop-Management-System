@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+{% if g.user.role == 'manager' %}<div class="card"><form method="post" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div><label for="name">New category</label><input id="name" name="name" required maxlength="60"></div><div><button class="btn primary">Add</button></div></form></div>{% endif %}
+<div class="card">{% if categories %}<table><tr><th>Name</th><th>Medicines</th>{% if g.user.role == 'manager' %}<th></th>{% endif %}</tr>
+{% for c in categories %}<tr><td>{{ c.name }}</td><td>{{ c.n }}</td>
+{% if g.user.role == 'manager' %}<td><form method="post" class="inline" action="{{ url_for('inventory.category_delete', cid=c.id) }}" data-confirm="Delete this category?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form></td>{% endif %}</tr>{% endfor %}</table>
+{% else %}<p class="empty">No categories yet.</p>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} medicine{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>{{ 'Edit' if editing else 'Add' }} medicine</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="name">Medicine name *</label><input id="name" name="name" required maxlength="100" value="{{ m.name or '' }}">
+<label for="generic_name">Generic name</label><input id="generic_name" name="generic_name" maxlength="100" value="{{ m.generic_name or '' }}">
+<label for="brand">Brand</label><input id="brand" name="brand" maxlength="80" value="{{ m.brand or '' }}">
+<label for="strength">Strength (e.g. 500mg)</label><input id="strength" name="strength" maxlength="40" value="{{ m.strength or '' }}">
+<label for="manufacturer">Manufacturer</label><input id="manufacturer" name="manufacturer" maxlength="100" value="{{ m.manufacturer or '' }}">
+<label for="category_id">Category</label>
+<select id="category_id" name="category_id"><option value="">-</option>
+{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if m.category_id|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select>
+<label for="min_stock">Minimum stock level</label><input id="min_stock" name="min_stock" type="number" min="0" required value="{{ m.min_stock }}">
+<button class="btn primary">Save</button> <a class="btn" href="{{ url_for('inventory.medicines') }}">Cancel</a>
+</form></div>
+{% endblock %}

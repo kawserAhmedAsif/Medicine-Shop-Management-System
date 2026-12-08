@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Medicines - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Medicine Inventory Management</h1>
+    <form method="GET" class="inline-form">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search name, brand, strength...">
+        <select name="category_id">
+            <option value="">All Categories</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}" {% if selected_category == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Add Medicine</h2>
+    <form method="POST" class="form-row">
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="name" required placeholder="Medicine Name">
+        <input type="text" name="brand" required placeholder="Brand">
+        <input type="text" name="strength" required placeholder="Strength (e.g., 500mg)">
+        <select name="category_id" required>
+            <option value="">Select Category</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+        </select>
+        <input type="number" name="min_stock" min="0" value="10" required placeholder="Min Stock">
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Medicine List</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Brand</th>
+                <th>Strength</th>
+                <th>Category</th>
+                <th>Valid Stock</th>
+                <th>Expired</th>
+                <th>Min Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in medicines %}
+            <tr>
+                <td><strong>{{ m.name }}</strong></td>
+                <td>{{ m.brand }}</td>
+                <td>{{ m.strength }}</td>
+                <td>{{ m.category_name }}</td>
+                <td>
+                    <span class="badge {% if m.is_low_stock %}badge-danger{% else %}badge-success{% endif %}">
+                        {{ m.valid_stock }}
+                    </span>
+                </td>
+                <td>{{ m.expired_stock }}</td>
+                <td>
+                    <form method="POST" class="inline-form">
+                        <input type="hidden" name="action" value="update_min_stock">
+                        <input type="hidden" name="medicine_id" value="{{ m.id }}">
+                        <input type="number" name="min_stock" min="0" value="{{ m.min_stock }}" class="input-sm">
+                        <button type="submit" class="btn btn-sm btn-outline">Set</button>
+                    </form>
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-outline" href="{{ url_for('inventory.batches', medicine_id=m.id) }}">Batches</a>
+                    <form method="POST" class="inline-form" onsubmit="return confirm('Delete {{ m.name }}?');">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="medicine_id" value="{{ m.id }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
