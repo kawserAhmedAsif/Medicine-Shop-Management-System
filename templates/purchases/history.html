@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Purchase History - MSMS{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/purchases.css') }}">
 <div class="page-header">
     <h1>Purchase History</h1>
     <a class="btn btn-primary btn-sm" href="{{ url_for('purchases.purchase_create') }}">+ Record New Purchase</a>
@@ -18,6 +19,27 @@
         <input type="date" name="end_date" value="{{ end_date }}" placeholder="End Date">
         <button type="submit" class="btn btn-primary btn-sm">Filter</button>
     </form>
+</div>
+
+
+<div class="purchase-summary-grid">
+    <div class="purchase-summary-card">
+        <span class="purchase-summary-label">Total Purchases</span>
+        <strong>{{ summary.total_purchases }}</strong>
+        <small>Purchase Records</small>
+    </div>
+
+    <div class="purchase-summary-card">
+        <span class="purchase-summary-label">Total Purchase Cost</span>
+        <strong>৳{{ "%.2f"|format(summary.total_cost) }}</strong>
+        <small>Total Amount Spent</small>
+    </div>
+
+    <div class="purchase-summary-card">
+        <span class="purchase-summary-label">Total Units</span>
+        <strong>{{ summary.total_units }}</strong>
+        <small>Medicine Units Purchased</small>
+    </div>
 </div>
 
 <div class="card">
