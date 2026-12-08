@@ -330,3 +330,58 @@ def get_purchase_detail(conn: sqlite3.Connection, purchase_id: int) -> Optional[
     detail = dict(header)
     detail["items"] = [dict(i) for i in items]
     return detail
+
+
+def get_purchase_summary(
+    conn: sqlite3.Connection,
+    supplier_id: Optional[int] = None,
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+) -> Dict:
+    """Return accurate purchase totals using optional history filters."""
+    params = []
+    where_clauses = []
+
+    if supplier_id:
+        where_clauses.append("p.supplier_id = ?")
+        params.append(supplier_id)
+
+    if start_date:
+        where_clauses.append("p.date >= ?")
+        params.append(start_date)
+
+    if end_date:
+        where_clauses.append("p.date <= ?")
+        params.append(end_date)
+
+    where_sql = (
+        f"WHERE {' AND '.join(where_clauses)}"
+        if where_clauses else ""
+    )
+
+    row = conn.execute(
+        f"""
+        SELECT
+            COUNT(*) AS total_purchases,
+            COALESCE(SUM(purchase_total), 0) AS total_cost,
+            COALESCE(SUM(total_units), 0) AS total_units
+        FROM (
+            SELECT
+                p.id,
+                p.total_cost AS purchase_total,
+                COALESCE(SUM(pi.quantity), 0) AS total_units
+            FROM purchases p
+            LEFT JOIN purchase_items pi
+                ON pi.purchase_id = p.id
+            {where_sql}
+            GROUP BY p.id
+        )
+        """,
+        params,
+    ).fetchone()
+
+    return {
+        "total_purchases": row["total_purchases"],
+        "total_cost": round(row["total_cost"], 2),
+        "total_units": row["total_units"],
+    }
