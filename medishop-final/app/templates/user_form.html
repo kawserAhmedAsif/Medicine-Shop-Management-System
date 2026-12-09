@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Add user{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>Add user</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="username">Username *</label><input id="username" name="username" required maxlength="30" value="{{ f.get('username','') }}">
+<label for="full_name">Full name *</label><input id="full_name" name="full_name" required maxlength="80" value="{{ f.get('full_name','') }}">
+<label for="role">Role *</label><select id="role" name="role">{% for r in ['admin','manager','staff'] %}<option {{ 'selected' if f.get('role') == r }}>{{ r }}</option>{% endfor %}</select>
+<label for="password">Password * (8+ chars, letter and digit)</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+<button class="btn primary">Create user</button> <a class="btn" href="{{ url_for('admin.users') }}">Cancel</a></form></div>
+{% endblock %}
