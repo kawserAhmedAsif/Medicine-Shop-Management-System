@@ -310,9 +310,51 @@ def get_invoice(conn: sqlite3.Connection, sale_id: int) -> Optional[Dict]:
     return invoice
 
 
-def list_sales(conn: sqlite3.Connection, limit: int = 100) -> List[Dict]:
+def list_sales(
+    conn: sqlite3.Connection,
+    limit: int = 100,
+    search: str = "",
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+) -> List[Dict]:
+    # Return sales history with optional search and inclusive date filters.
+    conditions = []
+    params = []
+
+    search = (search or "").strip()
+    if search:
+        like = f"%{search}%"
+        conditions.append(
+            "(CAST(s.id AS TEXT) LIKE ? "
+            "OR LOWER(COALESCE(s.customer_name, '')) LIKE LOWER(?))"
+        )
+        params.extend([like, like])
+
+    if start_date:
+        try:
+            start_date = date.fromisoformat(start_date).isoformat()
+        except ValueError:
+            raise ValueError("Start date must be a valid date (YYYY-MM-DD).")
+        conditions.append("date(s.date) >= date(?)")
+        params.append(start_date)
+
+    if end_date:
+        try:
+            end_date = date.fromisoformat(end_date).isoformat()
+        except ValueError:
+            raise ValueError("End date must be a valid date (YYYY-MM-DD).")
+        conditions.append("date(s.date) <= date(?)")
+        params.append(end_date)
+
+    if start_date and end_date and start_date > end_date:
+        raise ValueError("Start date cannot be later than end date.")
+
+    where_sql = ""
+    if conditions:
+        where_sql = "WHERE " + " AND ".join(conditions)
+
     rows = conn.execute(
-        '''
+        """
         SELECT
             s.id, s.date, s.customer_name, s.subtotal, s.discount, s.total,
             u.username AS staff_name,
@@ -320,10 +362,12 @@ def list_sales(conn: sqlite3.Connection, limit: int = 100) -> List[Dict]:
         FROM sales s
         JOIN users u ON u.id = s.user_id
         LEFT JOIN sale_items si ON si.sale_id = s.id
+        """ + where_sql + """
         GROUP BY s.id
         ORDER BY s.id DESC
         LIMIT ?
-        ''',
-        (limit,),
+        """,
+        (*params, limit),
     ).fetchall()
-    return [dict(r) for r in rows]
+
+    return [dict(row) for row in rows]

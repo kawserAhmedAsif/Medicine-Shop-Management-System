@@ -80,8 +80,28 @@ def api_search_medicines():
 @sales_bp.route("/history")
 @role_required("admin", "manager", "staff")
 def sales_history():
-    sales = list_sales(get_db())
-    return render_template("sales/history.html", sales=sales)
+    search = request.args.get("search", "").strip()
+    start_date = request.args.get("start_date", "").strip()
+    end_date = request.args.get("end_date", "").strip()
+
+    try:
+        sales = list_sales(
+            get_db(),
+            search=search,
+            start_date=start_date or None,
+            end_date=end_date or None,
+        )
+    except ValueError as exc:
+        flash(str(exc), "danger")
+        sales = []
+
+    return render_template(
+        "sales/history.html",
+        sales=sales,
+        search=search,
+        start_date=start_date,
+        end_date=end_date,
+    )
 
 
 @sales_bp.route("/invoice/<int:sale_id>")

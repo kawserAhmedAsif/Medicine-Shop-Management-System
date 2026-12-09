@@ -88,6 +88,85 @@ class TestEshaSalesModule(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
 
+
+    def _seed_sales_history(self):
+        records = [
+            ("2026-11-28 09:30:00", "Rahim Ahmed", 100.0),
+            ("2026-11-29 14:15:00", "Karim Uddin", 200.0),
+            ("2026-11-30 18:45:00", "Nusrat Jahan", 300.0),
+        ]
+
+        sale_ids = []
+        for sale_date, customer, total in records:
+            cursor = self.conn.execute(
+                """
+                INSERT INTO sales
+                    (user_id, date, subtotal, discount, total, customer_name)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (self.staff_id, sale_date, total, 0, total, customer),
+            )
+            sale_ids.append(cursor.lastrowid)
+
+        self.conn.commit()
+        return sale_ids
+
+    def test_sales_history_search_by_customer_is_case_insensitive(self):
+        self._seed_sales_history()
+
+        results = list_sales(self.conn, search="rAhIm")
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["customer_name"], "Rahim Ahmed")
+
+    def test_sales_history_search_by_invoice_id(self):
+        sale_ids = self._seed_sales_history()
+
+        results = list_sales(self.conn, search=str(sale_ids[1]))
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["id"], sale_ids[1])
+
+    def test_sales_history_inclusive_date_filter(self):
+        self._seed_sales_history()
+
+        results = list_sales(
+            self.conn,
+            start_date="2026-11-29",
+            end_date="2026-11-30",
+        )
+
+        self.assertEqual(len(results), 2)
+        self.assertEqual(
+            [row["customer_name"] for row in results],
+            ["Nusrat Jahan", "Karim Uddin"],
+        )
+
+    def test_sales_history_combines_search_and_date_filters(self):
+        self._seed_sales_history()
+
+        results = list_sales(
+            self.conn,
+            search="Karim",
+            start_date="2026-11-29",
+            end_date="2026-11-30",
+        )
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["customer_name"], "Karim Uddin")
+
+    def test_sales_history_rejects_invalid_date(self):
+        with self.assertRaises(ValueError):
+            list_sales(self.conn, start_date="2026-13-40")
+
+    def test_sales_history_rejects_reversed_date_range(self):
+        with self.assertRaises(ValueError):
+            list_sales(
+                self.conn,
+                start_date="2026-11-30",
+                end_date="2026-11-29",
+            )
+
     def test_expired_batch_is_blocked(self):
         with self.assertRaises(SaleValidationError) as ctx:
             complete_sale(

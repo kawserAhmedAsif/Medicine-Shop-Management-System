@@ -41,3 +41,91 @@
 .invoice-meta { text-align: right; font-size: 0.92rem; }
 .invoice-totals { max-width: 280px; margin-left: auto; margin-top: 1.25rem; }
 .invoice-footer { text-align: center; margin-top: 2rem; font-size: 0.85rem; }
+
+/* Sales History Search and Date Filters */
+.sales-filter-card {
+    margin-bottom: 1.25rem;
+}
+
+.sales-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.sales-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.sales-filter-field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.sales-filter-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+}
+
+.sales-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.sales-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.25rem 0 0.75rem;
+}
+
+.sales-results-heading h3 {
+    margin: 0;
+}
+
+.sales-history-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sales-empty-state {
+    text-align: center;
+    padding: 1.5rem;
+}
+
+@media (max-width: 900px) {
+    .sales-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sales-filter-field:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .sales-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-filter-field:first-child {
+        grid-column: auto;
+    }
+
+    .sales-filter-actions {
+        width: 100%;
+    }
+
+    .sales-results-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
