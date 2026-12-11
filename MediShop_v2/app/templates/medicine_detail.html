@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ m.name }}{% endblock %}
+{% block content %}
+<div class="bar-row"><h1>{{ m.name }} <small>{{ m.strength }}</small></h1>
+{% if g.user.role == 'manager' %}<span>
+<a class="btn" href="{{ url_for('inventory.medicine_edit', mid=m.id) }}">Edit</a>
+<form method="post" class="inline" action="{{ url_for('inventory.medicine_delete', mid=m.id) }}" data-confirm="Delete this medicine? If it has batch history it will be archived.">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger">Delete</button></form></span>{% endif %}</div>
+<div class="card"><p>Generic: {{ m.generic_name or '-' }} &middot; Brand: {{ m.brand or '-' }} &middot; Manufacturer: {{ m.manufacturer or '-' }} &middot; Category: {{ m.category or '-' }}</p>
+<p>Valid stock: <strong>{{ m.valid_stock }}</strong> &middot; Minimum: {{ m.min_stock }} &middot; Expired stock: {{ m.expired_stock }}</p></div>
+<div class="card scroll"><h2>Batches (earliest expiry is sold first)</h2>
+{% if batches %}<table><tr><th>Batch</th><th>Qty</th><th>Expiry</th><th>Purchase</th><th>Selling</th><th>Status</th>{% if g.user.role == 'manager' %}<th>Actions</th>{% endif %}</tr>
+{% for b in batches %}<tr class="{{ 'row-bad' if b.expiry_date < today }}">
+<td>{{ b.batch_no }}</td><td>{{ b.quantity }}</td><td>{{ b.expiry_date }}</td><td>{{ b.purchase_price|money }}</td><td>{{ b.selling_price|money }}</td>
+<td>{% if b.expiry_date < today %}<span class="tag bad">Expired</span>{% else %}<span class="tag ok">Valid</span>{% endif %}</td>
+{% if g.user.role == 'manager' %}<td>
+<form method="post" class="inline-form" action="{{ url_for('inventory.batch_edit', bid=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="expiry_date" type="date" required value="{{ b.expiry_date }}" aria-label="Expiry">
+<input name="purchase_price" required size="7" value="{{ '%.2f'|format(b.purchase_price/100) }}" aria-label="Purchase price">
+<input name="selling_price" required size="7" value="{{ '%.2f'|format(b.selling_price/100) }}" aria-label="Selling price"><button class="btn small">Update</button></form>
+<form method="post" class="inline-form" action="{{ url_for('inventory.batch_adjust', bid=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select name="direction" aria-label="Direction"><option value="in">Stock in</option><option value="out">Stock out</option></select>
+<input name="quantity" type="number" min="1" required size="5" placeholder="Qty" aria-label="Quantity"><input name="reason" required maxlength="150" placeholder="Reason" aria-label="Reason"><button class="btn small">Apply</button></form></td>{% endif %}
+</tr>{% endfor %}</table>{% else %}<p class="empty">No batches yet.</p>{% endif %}</div>
+{% if g.user.role == 'manager' %}
+<div class="card"><h2>Add batch</h2>
+<form method="post" action="{{ url_for('inventory.batch_add', mid=m.id) }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div><label for="batch_no">Batch no.</label><input id="batch_no" name="batch_no" required maxlength="40"></div>
+<div><label for="expiry_date">Expiry date</label><input id="expiry_date" name="expiry_date" type="date" required></div>
+<div><label for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="0" required value="0"></div>
+<div><label for="purchase_price">Purchase price</label><input id="purchase_price" name="purchase_price" required></div>
+<div><label for="selling_price">Selling price</label><input id="selling_price" name="selling_price" required></div>
+<div><button class="btn primary">Add batch</button></div></form></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon %}
+{% block title %}New sale{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/sales.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>New sale / billing</h1><p class="muted">Search a medicine, add it to the cart and complete the sale.</p></div>
+<span class="chip pill info">Pharmacist: {{ g.user.full_name }}</span></div>
+<div class="pos" id="pos" data-tax="{{ tax_percent }}">
+  <div>
+    <div class="card"><h2>{{ icon('search') }} Sales entry</h2>
+      <div class="pos-fields">
+        <div><label for="customer">Customer name (optional)</label><input id="customer" maxlength="80" placeholder="Walk-in customer"></div>
+        <div><label for="search">Medicine - name, generic or brand</label><input id="search" type="search" autocomplete="off" placeholder="Type to search..."></div>
+      </div>
+      <div id="results" class="results" aria-live="polite"></div>
+      <p class="fefo">Batches are picked automatically, earliest expiry first (FEFO). The batch shown is the next one to be sold.</p>
+    </div>
+    <div class="card"><h2>{{ icon('cart') }} Cart</h2>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Qty</th><th class="num">Rate</th><th class="num">Amount</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+      <p id="empty-cart" class="empty">Cart is empty. Search for a medicine above.</p>
+    </div>
+  </div>
+  <aside class="card summary" aria-label="Sale summary">
+    <h2>Sale summary</h2>
+    <div class="sumrow"><span>Subtotal</span><strong id="subtotal">0.00</strong></div>
+    <div class="sumrow"><span>Tax / VAT (<span id="taxrate">0</span>%)</span><strong id="tax">0.00</strong></div>
+    <div class="sumrow"><label for="discount" class="sr">Discount</label><span>Discount</span><input id="discount" value="0" inputmode="decimal" aria-label="Discount amount"></div>
+    <div class="sumrow total"><span>Grand total</span><span id="total">0.00</span></div>
+    <label>Payment mode</label>
+    <div class="paymodes" role="group" aria-label="Payment mode">
+      <button type="button" class="paymode" data-pay="cash" aria-pressed="true">{{ icon('cash') }} Cash</button>
+      <button type="button" class="paymode" data-pay="card" aria-pressed="false">{{ icon('card') }} Card</button>
+      <button type="button" class="paymode" data-pay="mobile" aria-pressed="false">{{ icon('phone') }} Mobile</button>
+    </div>
+    <p class="muted">Estimates only - the server recalculates prices, discount and tax when the sale is saved.</p>
+    <div id="sale-msg" class="flash error hidden" role="alert"></div>
+    <button class="btn primary block" id="checkout" type="button">Complete sale</button>
+    <p></p><button class="btn block" id="clear" type="button">Cancel / clear cart</button>
+  </aside>
+</div>
+{% endblock %}

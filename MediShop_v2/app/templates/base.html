@@ -1,0 +1,84 @@
+{% from '_ui.html' import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}MediShop{% endblock %} - MediShop</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+{% if g.user %}
+{% set role = g.user.role %}
+{% set ep = request.endpoint or '' %}
+<div class="layout">
+  <input type="checkbox" id="navtoggle" class="navtoggle" aria-label="Toggle menu">
+  <label for="navtoggle" class="hamburger">{{ icon('menu', 20) }} Menu</label>
+  <label for="navtoggle" class="scrim" aria-hidden="true"></label>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">{{ icon('pill', 20) }}</span><span>MediShop<small>Pharmacy management</small></span></div>
+    <nav aria-label="Main">
+      <a href="{{ url_for('reports.dashboard') }}" class="{{ 'active' if ep == 'reports.dashboard' }}">{{ icon('dashboard') }} Dashboard</a>
+
+      <div class="group">Sales &amp; POS</div>
+      {% if role in ('manager','staff') %}<a href="{{ url_for('sales.sale_new') }}" class="{{ 'active' if ep == 'sales.sale_new' }}">{{ icon('cart') }} New sale</a>{% endif %}
+      <a href="{{ url_for('sales.sales_list') }}" class="{{ 'active' if ep in ('sales.sales_list','sales.invoice') }}">{{ icon('receipt') }} Sales history</a>
+
+      <div class="group">Inventory</div>
+      <a href="{{ url_for('inventory.medicines') }}" class="{{ 'active' if ep.startswith('inventory.medicine') }}">{{ icon('pill') }} Medicines</a>
+      <a href="{{ url_for('inventory.categories') }}" class="{{ 'active' if ep == 'inventory.categories' }}">{{ icon('tag') }} Categories</a>
+      {% if role in ('manager','admin') %}<a href="{{ url_for('reports.inventory_history') }}" class="{{ 'active' if ep == 'reports.inventory_history' }}">{{ icon('history') }} Stock history</a>{% endif %}
+
+      {% if role == 'manager' %}
+      <div class="group">Purchases</div>
+      <a href="{{ url_for('partners.purchases') }}" class="{{ 'active' if ep.startswith('partners.purchase') }}">{{ icon('truck') }} Purchases</a>
+      <div class="group">Partners</div>
+      <a href="{{ url_for('partners.suppliers') }}" class="{{ 'active' if ep.startswith('partners.supplier') }}">{{ icon('users') }} Suppliers</a>
+      {% endif %}
+
+      {% if role in ('manager','admin') %}
+      <div class="group">Reports</div>
+      <a href="{{ url_for('reports.reports') }}" class="{{ 'active' if ep == 'reports.reports' }}">{{ icon('chart') }} Reports &amp; exports</a>
+      {% endif %}
+
+      {% if role == 'admin' %}
+      <div class="group">Admin</div>
+      <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep.startswith('admin.user') }}">{{ icon('shield') }} Users</a>
+      <a href="{{ url_for('admin.logs') }}" class="{{ 'active' if ep == 'admin.logs' }}">{{ icon('log') }} Activity log</a>
+      {% endif %}
+    </nav>
+    <div class="userbox">
+      <a href="{{ url_for('auth.change_password') }}">{{ icon('key', 16) }} Change password</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">{{ icon('logout', 16) }} Sign out</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <form method="get" action="{{ url_for('inventory.medicines') }}" class="quicksearch" role="search">
+        {{ icon('search', 16) }}<input name="q" type="search" placeholder="Search medicine to check stock..." aria-label="Search medicines" maxlength="60">
+      </form>
+      <div class="quick">
+        {% if role in ('manager','staff') %}<a class="btn primary small" href="{{ url_for('sales.sale_new') }}">{{ icon('plus', 15) }} New sale</a>{% endif %}
+        {% if role == 'manager' %}<a class="btn small" href="{{ url_for('inventory.medicine_new') }}">{{ icon('pill', 15) }} Add medicine</a>{% endif %}
+        <div class="profile" title="{{ g.user.full_name }}">
+          <span class="avatar">{{ g.user.full_name[:1]|upper }}</span>
+          <span class="who"><strong>{{ g.user.full_name }}</strong><small>{{ g.user.role|capitalize }}</small></span>
+        </div>
+      </div>
+    </header>
+    <main class="content">
+{% else %}
+  <main class="content solo">
+{% endif %}
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    <footer class="foot">MediShop (MSMS) &middot; Software Engineering Lab project &middot; {{ TEAM|join(', ') }}</footer>
+  </main>
+{% if g.user %}</div></div>{% endif %}
+</body>
+</html>

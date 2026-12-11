@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block content %}
+<h1>{{ s.name }}</h1>
+<div class="card"><p>Phone: {{ s.phone or '-' }} &middot; Email: {{ s.email or '-' }} &middot; Address: {{ s.address or '-' }}</p></div>
+<div class="card scroll"><h2>Purchase history</h2>
+{% if purchases %}<table><tr><th>#</th><th>Date</th><th>Total cost</th></tr>
+{% for p in purchases %}<tr><td><a href="{{ url_for('partners.purchase_detail', pid=p.id) }}">{{ p.id }}</a></td><td>{{ p.purchase_date }}</td><td>{{ p.total_cost|money }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No purchases from this supplier.</p>{% endif %}</div>
+{% endblock %}

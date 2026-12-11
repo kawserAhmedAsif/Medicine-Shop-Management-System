@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, export_btn %}
+{% block title %}Activity log{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Activity log</h1><p class="muted">Audit trail: logins, failed logins, price changes, stock adjustments, exports and role changes.</p></div>
+{{ export_btn(url_for('admin.logs_export', action=action, q=q)) }}</div>
+<form method="get" class="filters">
+  <label class="sr" for="q">Search</label><input id="q" class="grow" type="search" name="q" value="{{ q }}" placeholder="Search user, details or IP" maxlength="60">
+  <label class="sr" for="action">Action</label><select id="action" name="action"><option value="">All actions</option>{% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}</select>
+  <button class="btn primary">{{ icon('search', 15) }} Filter</button>{% if q or action %}<a class="btn" href="{{ url_for('admin.logs') }}">Reset</a>{% endif %}
+</form>
+<div class="card scroll">{% if rows %}<table><tr><th>When</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr>
+{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.username or '-' }}</td>
+<td><span class="pill {{ 'bad' if 'FAIL' in r.action or 'LOCK' in r.action else 'warn' if 'PRICE' in r.action or 'ROLE' in r.action or 'ADJUST' in r.action else 'info' }}">{{ r.action }}</span></td><td>{{ r.details }}</td><td>{{ r.ip_address or '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No activity found.</p>{% endif %}</div>
+{% endblock %}

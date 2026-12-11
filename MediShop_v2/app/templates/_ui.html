@@ -1,0 +1,55 @@
+{# Shared UI macros: inline SVG icons (Feather-style, no external requests) and the pager. #}
+{% macro icon(name, size=18) -%}
+<svg class="ico" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'dashboard' %}<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
+{%- elif name == 'cart' %}<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>
+{%- elif name == 'receipt' %}<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 8h8M8 12h8"/>
+{%- elif name == 'pill' %}<path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>
+{%- elif name == 'tag' %}<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>
+{%- elif name == 'history' %}<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>
+{%- elif name == 'truck' %}<rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>
+{%- elif name == 'box' %}<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/>
+{%- elif name == 'users' %}<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>
+{%- elif name == 'chart' %}<path d="M18 20V10M12 20V4M6 20v-6"/>
+{%- elif name == 'trend' %}<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>
+{%- elif name == 'file' %}<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>
+{%- elif name == 'shield' %}<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+{%- elif name == 'log' %}<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>
+{%- elif name == 'key' %}<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3"/>
+{%- elif name == 'search' %}<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+{%- elif name == 'download' %}<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>
+{%- elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{%- elif name == 'logout' %}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+{%- elif name == 'alert' %}<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>
+{%- elif name == 'clock' %}<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+{%- elif name == 'dollar' %}<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+{%- elif name == 'activity' %}<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+{%- elif name == 'check' %}<path d="M20 6L9 17l-5-5"/>
+{%- elif name == 'trash' %}<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+{%- elif name == 'menu' %}<path d="M3 12h18M3 6h18M3 18h18"/>
+{%- elif name == 'cash' %}<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>
+{%- elif name == 'card' %}<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>
+{%- elif name == 'phone' %}<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>
+{%- elif name == 'sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro pager(pg, endpoint) -%}
+{% if pg.pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  <span class="muted">Showing {{ pg.start }}-{{ pg.end }} of {{ pg.total }}</span>
+  <span class="pages">
+    {% if pg.page > 1 %}<a class="pg" href="{{ url_for(endpoint, **dict(request.args.to_dict(), page=pg.page - 1)) }}">&lsaquo; Prev</a>{% endif %}
+    {% for n in range(1, pg.pages + 1) if n == 1 or n == pg.pages or (n - pg.page)|abs <= 1 %}
+      <a class="pg {{ 'current' if n == pg.page }}" href="{{ url_for(endpoint, **dict(request.args.to_dict(), page=n)) }}" {{ 'aria-current=page' if n == pg.page }}>{{ n }}</a>
+    {% endfor %}
+    {% if pg.page < pg.pages %}<a class="pg" href="{{ url_for(endpoint, **dict(request.args.to_dict(), page=pg.page + 1)) }}">Next &rsaquo;</a>{% endif %}
+  </span>
+</nav>
+{% elif pg.total %}<p class="muted pager">Showing {{ pg.start }}-{{ pg.end }} of {{ pg.total }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro export_btn(href, label='Export to Excel (.xlsx)') -%}
+<a class="btn export" href="{{ href }}">{{ icon('download', 16) }} {{ label }}</a>
+{%- endmacro %}
