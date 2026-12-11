@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, export_btn, pager %}
+{% block title %}Medicines{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Medicines</h1><p class="muted">Real-time stock levels across all categories.</p></div>
+<div class="actions">
+{% if g.user.role in ('manager','admin') %}{{ export_btn(url_for('reports.export_report', kind='inventory', category=cat)) }}{% endif %}
+{% if g.user.role == 'manager' %}<a class="btn primary" href="{{ url_for('inventory.medicine_new') }}">{{ icon('plus', 16) }} Add medicine</a>{% endif %}</div></div>
+<form method="get" class="filters">
+  <label class="sr" for="q">Search</label><input id="q" class="grow" name="q" value="{{ q }}" placeholder="Search name, generic, brand">
+  <label class="sr" for="category">Category</label>
+  <select id="category" name="category"><option value="">All categories</option>
+  {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if cat == c.id|string }}>{{ c.name }}</option>{% endfor %}</select>
+  <label class="sr" for="status">Status</label>
+  <select id="status" name="status"><option value="">All</option><option value="low" {{ 'selected' if status=='low' }}>Low stock</option><option value="expired" {{ 'selected' if status=='expired' }}>Has expired stock</option></select>
+  <button class="btn primary">{{ icon('search', 15) }} Filter</button>
+  {% if q or cat or status %}<a class="btn" href="{{ url_for('inventory.medicines') }}">Reset</a>{% endif %}
+</form>
+<div class="card scroll">
+{% if medicines %}
+<table><tr><th>Medicine</th><th>Strength</th><th>Brand</th><th>Category</th><th class="num">Stock</th><th class="num">Reorder level</th><th>Next expiry</th><th>Status</th></tr>
+{% for m in medicines %}<tr>
+<td><div class="medname"><span class="initial">{{ m.name[:1]|upper }}</span><span><a href="{{ url_for('inventory.medicine_detail', mid=m.id) }}">{{ m.name }}</a><small>{{ m.generic_name or '' }}</small></span></div></td>
+<td>{{ m.strength }}</td><td>{{ m.brand }}</td><td>{{ m.category or '-' }}</td><td class="num"><strong>{{ m.valid_stock }}</strong></td><td class="num">{{ m.min_stock }}</td><td class="nowrap">{{ m.next_expiry or '-' }}</td>
+<td>{% for label, cls in statuses[m.id] %}<span class="pill {{ cls }}">{{ label }}</span>{% endfor %}</td></tr>{% endfor %}</table>
+{{ pager(pg, 'inventory.medicines') }}
+{% else %}<p class="empty">No medicines found.</p>{% endif %}
+</div>
+{% endblock %}

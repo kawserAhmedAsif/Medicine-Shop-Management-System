@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, export_btn, pager %}
+{% block title %}Purchases{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Purchase management</h1><p class="muted">Track supplier purchases and invoices.</p></div>
+<div class="actions">{{ export_btn(url_for('reports.export_report', kind='purchases')) }}
+<a class="btn primary" href="{{ url_for('partners.purchase_new') }}">{{ icon('plus', 16) }} New purchase</a></div></div>
+<div class="stats">
+  <div class="stat"><span>Total purchases</span><strong>{{ stats.count }}</strong></div>
+  <div class="stat accent"><span>Total amount</span><strong>{{ stats.amount|money }}</strong></div>
+  <div class="stat"><span>Today's purchases</span><strong>{{ stats.today }}</strong></div>
+  <div class="stat"><span>Average purchase</span><strong>{{ stats.avg|money }}</strong></div>
+</div>
+<form method="get" class="filters">
+  <label class="sr" for="q">Search</label><input id="q" class="grow" type="search" name="q" value="{{ q }}" placeholder="Search purchase #, supplier or note" maxlength="60">
+  <button class="btn primary">{{ icon('search', 15) }} Search</button>{% if q %}<a class="btn" href="{{ url_for('partners.purchases') }}">Reset</a>{% endif %}
+</form>
+<div class="card scroll">{% if purchases %}<table><tr><th>Purchase</th><th>Supplier</th><th>Date</th><th class="num">Items</th><th class="num">Amount</th></tr>
+{% for p in purchases %}<tr><td><a href="{{ url_for('partners.purchase_detail', pid=p.id) }}">#PUR-{{ p.id }}</a></td><td>{{ p.supplier }}</td><td>{{ p.purchase_date }}</td><td class="num"><span class="pill info">{{ p.lines }}</span></td><td class="num"><strong>{{ p.total_cost|money }}</strong></td></tr>{% endfor %}</table>
+{{ pager(pg, 'partners.purchases') }}
+{% else %}<p class="empty">No purchases recorded.</p>{% endif %}</div>
+{% endblock %}

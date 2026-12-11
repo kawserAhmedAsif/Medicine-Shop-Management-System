@@ -2,3 +2,10 @@
 # Python cache files
 __pycache__/
 *.py[cod]
+
+# Local database
+msms.db
+
+# Virtual environment
+venv/
+.venv/

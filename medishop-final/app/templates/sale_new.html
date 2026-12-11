@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}New sale{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/sales.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>New sale</h1>
+<div class="grid2">
+<div class="card"><h2>Find medicine</h2>
+<label for="search">Search by name, generic or brand</label><input id="search" autocomplete="off" placeholder="Type to search...">
+<div id="results" class="results" aria-live="polite"></div></div>
+<div class="card"><h2>Cart</h2>
+<div class="scroll"><table><thead><tr><th>Medicine</th><th>Qty</th><th>~Price</th><th>~Line</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+<p id="empty-cart" class="empty">Cart is empty.</p>
+<label for="customer">Customer name (optional)</label><input id="customer" maxlength="80">
+<label for="discount">Discount amount</label><input id="discount" value="0" inputmode="decimal">
+<p>Estimated subtotal: <strong id="subtotal">0.00</strong> &middot; Estimated total: <strong id="total">0.00</strong></p>
+<p class="muted">Final prices are calculated by the server using the earliest-expiry valid batches (FEFO).</p>
+<div id="sale-msg" class="flash error hidden" role="alert"></div>
+<button class="btn primary" id="checkout" type="button">Complete sale</button></div>
+</div>
+{% endblock %}

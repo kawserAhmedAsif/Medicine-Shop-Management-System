@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Invoice {{ sale.invoice_no }}{% endblock %}
+{% block content %}
+<div class="card invoice">
+<h1>Invoice {{ sale.invoice_no }}</h1>
+<p>Date: {{ sale.sale_date }} &middot; Cashier: {{ sale.full_name }}{% if sale.customer_name %} &middot; Customer: {{ sale.customer_name }}{% endif %}</p>
+<table><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr>
+{% for i in items %}<tr><td>{{ i.name }} {{ i.strength }}</td><td>{{ i.batch_no }}</td><td>{{ i.expiry_date }}</td><td>{{ i.quantity }}</td><td>{{ i.unit_price|money }}</td><td>{{ (i.quantity * i.unit_price)|money }}</td></tr>{% endfor %}
+<tr><td colspan="5" class="right">Subtotal</td><td>{{ sale.subtotal|money }}</td></tr>
+<tr><td colspan="5" class="right">Discount</td><td>-{{ sale.discount|money }}</td></tr>
+<tr><th colspan="5" class="right">Total</th><th>{{ sale.total|money }}</th></tr></table>
+<p class="muted">Thank you. Please check medicine expiry dates before use.</p>
+<p class="noprint"><button class="btn primary" id="print-btn" type="button">Print invoice</button> <a class="btn" href="{{ url_for('sales.sales_list') }}">Back</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, export_btn %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+{% set can_export = g.user.role in ('manager','admin') %}
+<section class="banner">
+  <span class="chip">{{ icon('check', 13) }} Signed in as {{ g.user.role }}</span>
+  <h1>{{ greeting }}, {{ g.user.full_name.split(' ')[0] }} &#128075;</h1>
+  <p>Monitor inventory levels, track medicine sales and keep expiry risk under control from one dashboard.</p>
+  <div class="actions">
+    {% if can_export %}<a class="btn primary" href="{{ url_for('reports.reports') }}">{{ icon('file', 16) }} Generate report</a>{% endif %}
+    {% if g.user.role == 'manager' %}<a class="btn" href="{{ url_for('inventory.medicine_new') }}">{{ icon('plus', 16) }} Add medicine</a>{% endif %}
+    {% if g.user.role in ('manager','staff') %}<a class="btn{{ ' primary' if not can_export }}" href="{{ url_for('sales.sale_new') }}">{{ icon('cart', 16) }} New sale</a>{% endif %}
+    <span class="meta">
+      <span class="chip">{{ icon('activity', 13) }} {{ s.today_transactions }} transaction{{ '' if s.today_transactions == 1 else 's' }} today</span>
+      <span class="chip" title="Share of active medicines with no expired stock on the shelf">{{ icon('shield', 13) }} Stock compliance {{ s.compliance_pct }}%</span>
+    </span>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat accent"><span>Total revenue</span><strong>{{ s.total_revenue|money }}</strong><span class="ico-wrap">{{ icon('dollar') }}</span></div>
+  <div class="stat"><span>Total transactions</span><strong>{{ s.total_sales }}</strong><span class="ico-wrap">{{ icon('receipt') }}</span></div>
+  <div class="stat"><span>Average transaction</span><strong>{{ s.avg_transaction|money }}</strong><span class="ico-wrap">{{ icon('trend') }}</span></div>
+  <div class="stat {{ 'bad' if s.expired else 'warn' }}"><span>Low stock / expiring</span><strong>{{ s.alert_count }}</strong><span class="ico-wrap">{{ icon('alert') }}</span></div>
+</div>
+<div class="stats compact">
+  <div class="stat"><span>Medicines</span><strong>{{ s.total_medicines }}</strong></div>
+  <div class="stat"><span>Today</span><strong>{{ s.today_revenue|money }}</strong></div>
+  <div class="stat"><span>This month</span><strong>{{ s.month_revenue|money }}</strong></div>
+  <div class="stat warn"><span>Low stock</span><strong>{{ s.low_stock|length }}</strong></div>
+  <div class="stat bad"><span>Expired batches</span><strong>{{ s.expired|length }}</strong></div>
+  <div class="stat warn"><span>Near expiry</span><strong>{{ s.near_expiry|length }}</strong></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h2>Category breakdown <small>(last 90 days)</small></h2>
+    <div class="chartbox"><canvas id="chart-category" role="img" aria-label="Sales by category"></canvas></div></div>
+  <div class="card"><h2>Top selling medicines <small>(units, last 90 days)</small></h2>
+    <div class="chartbox"><canvas id="chart-top" role="img" aria-label="Top selling medicines"></canvas></div></div>
+</div>
+<div class="card"><div class="bar-row"><h2>Monthly sales trend</h2>
+  {% if can_export %}{{ export_btn(url_for('reports.export_report', kind='sales', start_date=month_start, end_date=today), 'Export this month (.xlsx)') }}{% endif %}</div>
+  <div class="chartbox tall"><canvas id="chart-trend" role="img" aria-label="Monthly sales for the last 12 months"></canvas></div></div>
+<script type="application/json" id="dash-data">{{ charts|tojson }}</script>
+
+<div class="grid3">
+  <div class="card alertcard amber"><h2><span class="ico-wrap">{{ icon('alert') }}</span> Low stock medicines</h2>
+    {% if s.low_stock %}<ul>{% for m in s.low_stock[:5] %}<li><a href="{{ url_for('inventory.medicine_detail', mid=m.id) }}">{{ m.name }} {{ m.strength }}</a><span><span class="pill warn">{{ m.valid_stock }} left</span></span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">No low-stock medicines.</p>{% endif %}
+    {% if g.user.role == 'manager' %}<a class="btn amber block" href="{{ url_for('partners.purchase_new') }}">Reorder now</a>{% else %}<a class="btn amber block" href="{{ url_for('inventory.medicines', status='low') }}">View all</a>{% endif %}</div>
+  <div class="card alertcard red"><h2><span class="ico-wrap">{{ icon('clock') }}</span> Expiry alerts</h2>
+    <div class="bignum">{{ s.expired|length + s.near_expiry|length }}</div><p class="muted">{{ s.expired|length }} expired &middot; {{ s.near_expiry|length }} expiring in 30 days</p>
+    <ul>{% for b in (s.expired + s.near_expiry)[:4] %}<li><span>{{ b.medicine }} <small>Batch {{ b.batch_no }}</small></span><span class="pill {{ 'bad' if b.expiry_date < today else 'warn' }}">{{ b.expiry_date }}</span></li>{% endfor %}</ul>
+    <a class="btn red block" href="{{ url_for('inventory.medicines', status='expired') }}">View details</a></div>
+  {% if g.user.role == 'manager' %}
+  <div class="card alertcard blue"><h2><span class="ico-wrap">{{ icon('truck') }}</span> Recent supplier updates</h2>
+    {% if s.recent_purchases %}<ul>{% for p in s.recent_purchases %}<li><span>{{ p.supplier }} <small>{{ p.purchase_date[:10] }}</small></span><span>{{ p.total_cost|money }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">No purchases recorded.</p>{% endif %}
+    <a class="btn blue block" href="{{ url_for('partners.purchases') }}">Review purchases</a></div>
+  {% else %}
+  <div class="card alertcard blue"><h2><span class="ico-wrap">{{ icon('receipt') }}</span> Recent sales</h2>
+    {% if s.recent_sales %}<ul>{% for x in s.recent_sales[:5] %}<li><a href="{{ url_for('sales.invoice', sale_id=x.id) }}">{{ x.invoice_no }}</a><span>{{ x.total|money }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">No sales yet.</p>{% endif %}
+    <a class="btn blue block" href="{{ url_for('sales.sales_list') }}">Sales history</a></div>
+  {% endif %}
+</div>
+
+<div class="card"><h2>Revenue - last 7 days</h2>
+<svg viewBox="0 0 420 170" class="chart" role="img" aria-label="Revenue for the last 7 days">
+{% for d, v in s.chart %}
+  {% set h = (v / chart_max * 110)|round(0)|int %}
+  <rect x="{{ 15 + loop.index0 * 58 }}" y="{{ 125 - h }}" width="40" height="{{ h }}" class="bar" rx="4"></rect>
+  <text x="{{ 35 + loop.index0 * 58 }}" y="{{ 120 - h }}" text-anchor="middle" class="lbl">{{ (v/100)|round(0)|int }}</text>
+  <text x="{{ 35 + loop.index0 * 58 }}" y="145" text-anchor="middle" class="lbl">{{ d[5:] }}</text>
+{% endfor %}
+</svg></div>
+<div class="card"><h2>Recent sales</h2>
+{% if s.recent_sales %}<div class="scroll"><table><tr><th>Invoice</th><th>Date</th><th class="num">Total</th></tr>
+{% for x in s.recent_sales %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=x.id) }}">{{ x.invoice_no }}</a></td><td>{{ x.sale_date }}</td><td class="num">{{ x.total|money }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="empty">No sales yet.</p>{% endif %}</div>
+{% endblock %}

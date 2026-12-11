@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, export_btn %}
+{% block title %}Sales history{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Sales history</h1><p class="muted">{{ 'Your sales' if g.user.role == 'staff' else 'All sales' }} - latest 300.</p></div>
+<div class="actions">
+{% if g.user.role in ('manager','admin') %}{{ export_btn(url_for('reports.export_report', kind='sales')) }}{% endif %}
+{% if g.user.role in ('manager','staff') %}<a class="btn primary" href="{{ url_for('sales.sale_new') }}">{{ icon('plus', 16) }} New sale</a>{% endif %}</div></div>
+<div class="card scroll">{% if sales %}<table><tr><th>Invoice</th><th>Date</th><th>Cashier</th><th>Customer</th><th>Payment</th><th class="num">Total</th></tr>
+{% for s in sales %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=s.id) }}">{{ s.invoice_no }}</a></td><td>{{ s.sale_date }}</td><td>{{ s.full_name }}</td><td>{{ s.customer_name or '-' }}</td><td><span class="pill info">{{ s.payment_method|capitalize }}</span></td><td class="num"><strong>{{ s.total|money }}</strong></td></tr>{% endfor %}</table>
+{% else %}<p class="empty">No sales yet.</p>{% endif %}</div>
+{% endblock %}
