@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit Supplier - MSMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Edit Supplier: {{ supplier.name }}</h1>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('purchases.suppliers_list') }}">Back to Suppliers</a>
+</div>
+
+<div class="card" style="max-width: 560px;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Supplier Name</label>
+            <input type="text" id="name" name="name" value="{{ supplier.name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="text" id="phone" name="phone" value="{{ supplier.phone }}" required>
+        </div>
+        <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="3" required>{{ supplier.address }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

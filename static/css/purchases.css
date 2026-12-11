@@ -1,0 +1,58 @@
+.purchase-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.purchase-grand-total {
+    font-size: 1.15rem;
+    color: #154360;
+}
+#purchase-items-table input,
+#purchase-items-table select {
+    min-width: 90px;
+}
+
+/* Purchase History Summary Cards */
+.purchase-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0;
+}
+
+.purchase-summary-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.4rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.purchase-summary-label {
+    color: #64748b;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.purchase-summary-card strong {
+    color: #154360;
+    font-size: 1.7rem;
+    font-weight: 700;
+}
+
+.purchase-summary-card small {
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .purchase-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
