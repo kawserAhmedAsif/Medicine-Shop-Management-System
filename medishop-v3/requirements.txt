@@ -1,0 +1,6 @@
+Flask>=3.0,<4.0
+Werkzeug>=3.0,<4.0
+openpyxl>=3.1,<4.0
+cryptography>=42.0
+# Optional: encrypted database (SQLCipher). Needs DB_ENCRYPTION_KEY in .env.
+# sqlcipher3-binary>=0.5

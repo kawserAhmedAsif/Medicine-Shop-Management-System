@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}Manufacturers{% endblock %}
+{% block content %}<div class="bar-row"><div><h1>Pharmaceutical manufacturers</h1><p class="muted">Companies that make the medicines. Suppliers/distributors are managed separately.</p></div>
+{% if can('manage_manufacturers') %}<a class="btn primary" href="{{ url_for('manufacturers.manufacturer_new') }}">{{ icon('plus', 16) }} Add manufacturer</a>{% endif %}</div>
+<form method="get" class="filters"><label class="sr" for="q">Search</label><input id="q" class="grow" type="search" name="q" value="{{ q }}" placeholder="Search manufacturers" maxlength="60">
+<select name="status" aria-label="Status"><option value="">All</option><option value="active" {{ 'selected' if status == 'active' }}>Active</option><option value="inactive" {{ 'selected' if status == 'inactive' }}>Inactive</option></select><button class="btn primary">{{ icon('search', 15) }} Filter</button></form>
+<div class="card scroll">{% if rows %}<table><tr><th>Company</th><th class="num">Medicines</th><th class="num">Stock units</th><th class="num">Stock value (cost)</th><th class="num">Purchased (cost)</th><th>Status</th></tr>
+{% for m in rows %}<tr><td><div class="medname">{% if m.logo_file %}<img class="mlogo" src="{{ url_for('manufacturers.manufacturer_logo', mid=m.id) }}" alt="" width="32" height="32">{% else %}<span class="initial">{{ m.name[:1] }}</span>{% endif %}<a href="{{ url_for('manufacturers.manufacturer_detail', mid=m.id) }}">{{ m.name }}</a></div></td>
+<td class="num">{{ m.medicines }}</td><td class="num">{{ m.stock_units }}</td><td class="num">{{ m.stock_value|money }}</td><td class="num">{{ m.purchased|money }}</td><td><span class="pill {{ 'ok' if m.is_active else 'bad' }}">{{ 'Active' if m.is_active else 'Inactive' }}</span></td></tr>{% endfor %}</table>{{ pager(pg, 'manufacturers.manufacturers') }}{% else %}<p class="empty">No manufacturers found.</p>{% endif %}</div>{% endblock %}

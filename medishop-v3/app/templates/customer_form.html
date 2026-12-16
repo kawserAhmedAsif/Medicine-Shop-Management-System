@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}{{ 'Edit' if cust else 'Register' }} customer{% endblock %}
+{% block content %}<div class="card narrow"><h1>{{ 'Edit' if cust else 'Register' }} customer</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="full_name">Full name *</label><input id="full_name" name="full_name" required maxlength="80" value="{{ f.get('full_name') or '' }}">
+<label for="mobile">Mobile number *</label><input id="mobile" name="mobile" required maxlength="20" inputmode="tel" value="{{ f.get('mobile') or '' }}">
+<label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" value="{{ f.get('email') or '' }}">
+<label for="address">Address</label><input id="address" name="address" maxlength="200" value="{{ f.get('address') or '' }}">
+<p class="muted">Customers register as <strong>General</strong>. Employee-family membership is granted only through the verification workflow.</p>
+<button class="btn primary">Save</button> <a class="btn" href="{{ url_for('people.customers') }}">Cancel</a></form></div>{% endblock %}

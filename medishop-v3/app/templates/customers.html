@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Customers</h1><p class="muted">Registered customers and verified employee family members.</p></div>
+<a class="btn primary" href="{{ url_for('people.customer_new') }}">{{ icon('plus', 16) }} Register customer</a></div>
+<form method="get" class="filters"><label class="sr" for="q">Search</label><input id="q" class="grow" type="search" name="q" value="{{ q }}" placeholder="Name, mobile, email or customer ID" maxlength="60">
+<select name="category" aria-label="Category"><option value="">All categories</option><option value="general" {{ 'selected' if category == 'general' }}>General</option><option value="family" {{ 'selected' if category == 'family' }}>Employee family</option></select>
+<button class="btn primary">{{ icon('search', 15) }} Search</button></form>
+<div class="card scroll">{% if rows %}<table><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Category</th><th class="num">Invoices</th><th class="num">Total spent</th><th>Last purchase</th><th>Status</th></tr>
+{% for c in rows %}<tr><td><a href="{{ url_for('people.customer_detail', cid=c.id) }}">{{ c.customer_code }}</a></td><td>{{ c.full_name }}</td><td>{{ c.mobile }}</td>
+<td><span class="pill {{ 'info' if c.category == 'family' else '' }}">{{ 'Employee family' if c.category == 'family' else 'General' }}</span></td><td class="num">{{ c.invoices }}</td><td class="num">{{ c.spent|money }}</td><td class="nowrap">{{ (c.last_purchase or '-')[:10] }}</td>
+<td><span class="pill {{ 'ok' if c.status == 'active' else 'bad' }}">{{ c.status }}</span></td></tr>{% endfor %}</table>{{ pager(pg, 'people.customers') }}{% else %}<p class="empty">No customers found.</p>{% endif %}</div>
+{% endblock %}

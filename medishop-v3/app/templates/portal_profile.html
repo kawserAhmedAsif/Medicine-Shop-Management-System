@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}My profile{% endblock %}
+{% block content %}<div class="card narrow"><h1>My profile</h1><p class="muted">{{ cust.full_name }} &middot; {{ cust.customer_code }}</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="mobile">Mobile *</label><input id="mobile" name="mobile" required maxlength="20" value="{{ cust.mobile or '' }}">
+<label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" value="{{ cust.email or '' }}"><label for="address">Address</label><input id="address" name="address" maxlength="200" value="{{ cust.address or '' }}">
+<button class="btn primary">Save</button> <a class="btn" href="{{ url_for('people.portal') }}">Back</a></form></div>{% endblock %}

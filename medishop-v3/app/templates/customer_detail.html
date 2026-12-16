@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}{{ cust.full_name }}{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>{{ cust.full_name }} <small class="muted">{{ cust.customer_code }}</small></h1><p class="muted">{{ cust.mobile }}{% if cust.email %} &middot; {{ cust.email }}{% endif %}{% if cust.address %} &middot; {{ cust.address }}{% endif %}</p></div>
+<div class="actions"><a class="btn" href="{{ url_for('people.customer_edit', cid=cust.id) }}">Edit</a>
+<form method="post" action="{{ url_for('people.customer_toggle', cid=cust.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn {{ 'danger' if cust.status == 'active' }}">{{ 'Deactivate' if cust.status == 'active' else 'Activate' }}</button></form></div></div>
+<div class="stats"><div class="stat accent"><span>Total spent</span><strong>{{ stats.spent|money }}</strong></div><div class="stat"><span>Invoices</span><strong>{{ stats.invoices }}</strong></div>
+<div class="stat"><span>Total discount received</span><strong>{{ stats.discounts|money }}</strong></div><div class="stat"><span>Last purchase</span><strong>{{ (stats.last_purchase or '-')[:10] }}</strong></div>
+<div class="stat"><span>Automatic discount</span><strong>{{ entitlement }}</strong></div></div>
+{% if family %}<div class="card"><h2>Employee family membership</h2><p>Membership ID <strong>{{ family.membership_id }}</strong> &middot; {{ family.relationship|capitalize }} of <strong>{{ family.employee_name }}</strong> ({{ family.employee_code }}) &middot; <span class="pill {{ 'ok' if family.status == 'verified' else 'bad' }}">{{ family.status }}</span></p></div>{% endif %}
+<div class="card"><h2>Portal login</h2>{% if account %}<p>Username: <strong>{{ account.username }}</strong></p>
+{% elif can('manage_users') %}<form method="post" action="{{ url_for('people.customer_account', cid=cust.id) }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="username" placeholder="Username" required maxlength="30" aria-label="Username"><input name="password" type="password" placeholder="Password" required minlength="10" autocomplete="new-password" aria-label="Password"><button class="btn small primary">Create login</button></form>
+{% else %}<p class="muted">No login yet. An administrator can create one.</p>{% endif %}</div>
+<div class="card scroll"><h2>Purchase history</h2>{% if sales %}<table><tr><th>Invoice</th><th>Date</th><th class="num">Subtotal</th><th class="num">Discount</th><th class="num">Total</th></tr>
+{% for s in sales %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=s.id) }}">{{ s.invoice_no }}</a></td><td>{{ s.sale_date }}</td><td class="num">{{ s.subtotal|money }}</td><td class="num">{{ s.discount|money }}</td><td class="num"><strong>{{ s.total|money }}</strong></td></tr>{% endfor %}</table>{% else %}<p class="empty">No purchases yet.</p>{% endif %}</div>
+{% endblock %}

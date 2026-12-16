@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Notifications</h1><p class="muted">Approvals, alerts and announcements addressed to you.</p></div>
+<div class="actions"><a class="btn" href="{{ url_for('notifications.inbox', filter='' if only_unread else 'unread') }}">{{ 'Show all' if only_unread else 'Unread only' }}</a>
+<form method="post" action="{{ url_for('notifications.mark_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Mark all read</button></form></div></div>
+<div class="card">{% if rows %}<ul class="notes">{% for n in rows %}<li class="{{ '' if n.is_read else 'unread' }}">
+<form method="post" action="{{ url_for('notifications.mark_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ n.id }}">
+<button class="notebtn"><strong>{{ n.title }}</strong>{% if not n.is_read %} <span class="pill info">new</span>{% endif %}<span class="muted">{{ n.body }}</span><small class="muted">{{ n.created_at }}</small></button></form></li>{% endfor %}</ul>
+{% else %}<p class="empty">Nothing here.</p>{% endif %}</div>
+{% endblock %}
