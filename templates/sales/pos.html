@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Sales POS - MSMS{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sales.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Sales &amp; Billing (FEFO Automatic Allocation)</h1>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('sales.sales_history') }}">View Sales History</a>
+</div>
+
+<div id="sales-error" class="alert alert-danger" style="display:none;"></div>
+
+<div class="pos-layout">
+    <div class="card">
+        <h2>1. Search Medicines</h2>
+        <div class="form-group">
+            <input type="text" id="medicine-search" placeholder="Search by medicine name, brand, strength, or category...">
+        </div>
+        <div class="search-table-wrap">
+            <table class="data-table" id="search-results-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Valid Stock</th>
+                        <th>Earliest Expiry</th>
+                        <th>Unit Price</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="search-results-body">
+                    {% for m in medicines %}
+                    <tr>
+                        <td>
+                            <strong>{{ m.name }}</strong><br>
+                            <small class="muted">{{ m.brand }} | {{ m.strength }} | {{ m.category_name }}</small>
+                        </td>
+                        <td>
+                            <span class="badge {% if m.valid_stock > 0 %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ m.valid_stock }}
+                            </span>
+                        </td>
+                        <td>{{ m.earliest_expiry or 'Expired / None' }}</td>
+                        <td>{{ "%.2f"|format(m.unit_price or 0) }}</td>
+                        <td>
+                            {% if m.valid_stock > 0 %}
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary add-to-cart-btn"
+                                data-id="{{ m.id }}"
+                                data-name="{{ m.name }} ({{ m.strength }})"
+                                data-stock="{{ m.valid_stock }}"
+                                data-price="{{ m.unit_price or 0 }}"
+                            >Add</button>
+                            {% else %}
+                            <span class="muted">Unavailable</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. Current Bill &amp; Checkout</h2>
+        <form id="sale-form" method="POST" action="{{ url_for('sales.sales_page') }}">
+            <div class="form-group">
+                <label for="customer_name">Customer Name</label>
+                <input type="text" id="customer_name" name="customer_name" value="Walk-in Customer">
+            </div>
+
+            <table class="data-table" id="cart-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Qty</th>
+                        <th>Est. Price</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="cart-body">
+                    <tr id="empty-cart-row">
+                        <td colspan="5" class="muted">No medicines added yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="bill-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <strong id="bill-subtotal">0.00</strong>
+                </div>
+                <div class="summary-row discount-controls">
+                    <label for="discount_value">Discount:</label>
+                    <input type="number" id="discount_value" name="discount_value" min="0" step="0.01" value="0">
+                    <select id="discount_type" name="discount_type">
+                        <option value="amount">Fixed</option>
+                        <option value="percent">%</option>
+                    </select>
+                </div>
+                <div class="summary-row">
+                    <span>Discount Applied:</span>
+                    <strong id="bill-discount">0.00</strong>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Net Total:</span>
+                    <strong id="bill-total">0.00</strong>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="complete-sale-btn">
+                Complete Sale &amp; Print Invoice
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/sales.js') }}"></script>
+{% endblock %}

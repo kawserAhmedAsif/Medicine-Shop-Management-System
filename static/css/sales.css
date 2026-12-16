@@ -1,0 +1,131 @@
+.pos-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .pos-layout { grid-template-columns: 1fr; }
+}
+.search-table-wrap { max-height: 460px; overflow-y: auto; }
+.bill-summary {
+    margin: 1rem 0;
+    padding-top: 0.75rem;
+    border-top: 2px solid #dce3e8;
+}
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+}
+.discount-controls input { width: 100px; }
+.discount-controls select { width: 85px; }
+.total-row {
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-top: 1px solid #dce3e8;
+    padding-top: 0.5rem;
+    color: #154360;
+}
+.invoice-sheet { max-width: 820px; margin: 0 auto; padding: 2rem; }
+.invoice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #154360;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+}
+.invoice-meta { text-align: right; font-size: 0.92rem; }
+.invoice-totals { max-width: 280px; margin-left: auto; margin-top: 1.25rem; }
+.invoice-footer { text-align: center; margin-top: 2rem; font-size: 0.85rem; }
+
+/* Sales History Search and Date Filters */
+.sales-filter-card {
+    margin-bottom: 1.25rem;
+}
+
+.sales-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.sales-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.sales-filter-field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.sales-filter-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+}
+
+.sales-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.sales-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.25rem 0 0.75rem;
+}
+
+.sales-results-heading h3 {
+    margin: 0;
+}
+
+.sales-history-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sales-empty-state {
+    text-align: center;
+    padding: 1.5rem;
+}
+
+@media (max-width: 900px) {
+    .sales-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sales-filter-field:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .sales-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-filter-field:first-child {
+        grid-column: auto;
+    }
+
+    .sales-filter-actions {
+        width: 100%;
+    }
+
+    .sales-results-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
