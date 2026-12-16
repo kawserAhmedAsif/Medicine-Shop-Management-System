@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}Employees{% endblock %}
+{% block content %}<div class="bar-row"><div><h1>Employees</h1><p class="muted">An employee profile (unique employee ID) is required before family members can be registered.</p></div></div>
+<div class="card scroll"><table><tr><th>Employee ID</th><th>Name</th><th>Role</th><th>Designation / joined</th><th class="num">Verified family</th></tr>
+{% for r in rows %}<tr><td>{{ r.employee_code or '-' }}</td><td>{{ r.full_name }}<small>{{ r.username }}</small></td><td>{{ ROLE_LABELS[r.role] }}</td>
+<td><form method="post" action="{{ url_for('people.employee_profile', uid=r.id) }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="designation" value="{{ r.designation or '' }}" placeholder="Designation" maxlength="60" aria-label="Designation"><input type="date" name="joined_on" value="{{ r.joined_on or '' }}" aria-label="Joined on"><button class="btn small">{{ 'Save' if r.employee_code else 'Create profile' }}</button></form></td><td class="num">{{ r.verified_family if r.employee_code else '-' }}</td></tr>{% endfor %}</table></div>{% endblock %}

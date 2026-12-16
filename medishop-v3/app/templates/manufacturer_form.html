@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}{{ 'Edit' if row else 'Add' }} manufacturer{% endblock %}
+{% block content %}<div class="card narrow"><h1>{{ 'Edit' if row else 'Add' }} manufacturer</h1>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="name">Company name *</label><input id="name" name="name" required maxlength="120" value="{{ f.get('name') or '' }}">
+<label for="phone">Phone</label><input id="phone" name="phone" maxlength="30" value="{{ f.get('phone') or '' }}">
+<label for="email">Email</label><input id="email" name="email" type="email" maxlength="120" value="{{ f.get('email') or '' }}">
+<label for="website">Website</label><input id="website" name="website" maxlength="200" placeholder="https://" value="{{ f.get('website') or '' }}">
+<label for="address">Address</label><input id="address" name="address" maxlength="200" value="{{ f.get('address') or '' }}">
+<label for="logo">Logo (PNG, JPEG or WebP, max 512 KB)</label><input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+<button class="btn primary">Save</button> <a class="btn" href="{{ url_for('manufacturers.manufacturers') }}">Cancel</a></form></div>{% endblock %}

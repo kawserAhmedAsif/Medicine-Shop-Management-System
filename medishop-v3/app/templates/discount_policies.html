@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}Discount policy{% endblock %}
+{% macro policy_form(p, editable) %}
+<form method="post" action="{{ url_for('discounts.update_policy', pid=p.id) }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="sr" for="d{{ p.id }}">Default %</label><input id="d{{ p.id }}" name="default_pct" value="{{ (p.default_bp / 100)|string|replace('.0','') }}" size="5" {{ '' if editable else 'readonly' }} aria-label="Default percent">
+<label class="sr" for="m{{ p.id }}">Maximum %</label><input id="m{{ p.id }}" name="max_pct" value="{{ (p.max_bp / 100)|string|replace('.0','') }}" size="5" {{ '' if editable else 'readonly' }} aria-label="Maximum percent">
+<input type="date" name="valid_from" value="{{ p.valid_from or '' }}" aria-label="Valid from" {{ '' if editable else 'readonly' }}><input type="date" name="valid_to" value="{{ p.valid_to or '' }}" aria-label="Valid to" {{ '' if editable else 'readonly' }}>
+<label><input type="checkbox" name="is_active" value="1" {{ 'checked' if p.is_active }} {{ '' if editable else 'disabled' }}> Active</label>
+{% if editable %}<button class="btn small primary">Save</button>{% endif %}</form>
+{% endmacro %}
+{% block content %}
+<div class="bar-row"><div><h1>Discount policy</h1><p class="muted">Percentages only. The server calculates and validates every discount; nothing here can be bypassed from the browser.</p></div>
+{% if can('approve_discount') %}<a class="btn" href="{{ url_for('discounts.approvals') }}">{{ icon('check', 16) }} Approval requests</a>{% endif %}</div>
+<div class="card"><h2>System-wide maximum</h2>
+{% if editable %}<form method="post" action="{{ url_for('discounts.set_global') }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="global_max" value="{{ (gmax / 100)|string|replace('.0','') }}" size="6" aria-label="System-wide maximum percent"><span>%</span><button class="btn primary small">Save</button></form>
+{% else %}<p><strong>{{ bp_text(gmax) }}</strong></p>{% endif %}
+<p class="muted">No discount of any kind can exceed this, whatever a role or promotion allows.</p></div>
+<div class="card scroll"><h2>Role authority (maximum manual discount per role)</h2><p class="muted">Default = suggested value; Maximum = the hard limit that role can give on its own. Anything above needs approval from a higher role.</p>
+<table><tr><th>Role</th><th>Default % / Max % / Valid from / to / Active</th></tr>{% for p in role_pol %}<tr><td>{{ ROLE_LABELS[p.subject] }}</td><td>{{ policy_form(p, editable) }}</td></tr>{% endfor %}</table></div>
+<div class="card scroll"><h2>Customer discounts</h2><p class="muted">Applied automatically to registered customers. The family discount only applies to verified employee family members.</p>
+<table><tr><th>Category</th><th>Default % / Max % / Valid from / to / Active</th></tr>{% for p in cust_pol %}<tr><td>{{ p.name }}</td><td>{{ policy_form(p, editable) }}</td></tr>{% endfor %}</table></div>
+<div class="card scroll"><h2>Promotions</h2>
+{% if promos %}<table><tr><th>Promotion</th><th>Applies to</th><th>Settings</th></tr>{% for p in promos %}<tr><td>{{ p.name }}</td><td>{{ 'One category' if p.category_id else 'All medicines' }}</td><td>{{ policy_form(p, editable) }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No promotions.</p>{% endif %}
+{% if editable %}<form method="post" action="{{ url_for('discounts.add_promo') }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input name="name" placeholder="Promotion name" required maxlength="60" aria-label="Promotion name"><input name="pct" placeholder="%" size="5" required aria-label="Percent">
+<select name="category_id" aria-label="Category"><option value="">All medicines</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+<input type="date" name="valid_from" aria-label="Valid from"><input type="date" name="valid_to" aria-label="Valid to"><button class="btn small primary">Add promotion</button></form>{% endif %}</div>
+<div class="card scroll"><h2>Medicine / category restrictions</h2><p class="muted">Caps the discount on specific items (0% blocks discounts entirely), whatever the customer or cashier is entitled to.</p>
+{% if restrictions %}<table><tr><th>Scope</th><th>Item</th><th>Max</th><th>Status</th><th></th></tr>{% for r in restrictions %}<tr><td>{{ r.scope_type }}</td><td>{{ r.target }}</td><td>{{ bp_text(r.max_bp) }}</td><td>{{ 'Active' if r.is_active else 'Off' }}</td>
+<td>{% if editable %}<form method="post" action="{{ url_for('discounts.toggle_restriction', rid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">Toggle</button></form>{% endif %}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No restrictions.</p>{% endif %}
+{% if editable %}<form method="post" action="{{ url_for('discounts.add_restriction') }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="scope_type" value="category"><select name="scope_id" aria-label="Category">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+<input name="max_pct" placeholder="Max %" size="6" required aria-label="Maximum percent"><input name="note" placeholder="Note (optional)" maxlength="120"><button class="btn small primary">Restrict category</button></form>
+<form method="post" action="{{ url_for('discounts.add_restriction') }}" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="scope_type" value="medicine">
+<select name="scope_id" aria-label="Medicine">{% for m in medicines %}<option value="{{ m.id }}">{{ m.name }} {{ m.strength }}</option>{% endfor %}</select><input name="max_pct" placeholder="Max %" size="6" required aria-label="Maximum percent"><button class="btn small primary">Restrict medicine</button></form>{% endif %}</div>
+{% endblock %}

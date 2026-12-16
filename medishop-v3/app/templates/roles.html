@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}Roles & permissions{% endblock %}
+{% block content %}
+<div class="bar-row"><div><h1>Roles &amp; permissions</h1><p class="muted">Checked on the server for every request. The Super Administrator always has every permission; customers can only use the customer portal.</p></div></div>
+<form method="post" class="card scroll"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<table><tr><th>Permission</th><th>Super admin</th>{% for r in roles %}<th>{{ ROLE_LABELS[r] }}</th>{% endfor %}</tr>
+{% for p in perms %}<tr><td>{{ labels[p] }}<small class="muted">{{ p }}</small></td><td><span class="pill ok">always</span></td>
+{% for r in roles %}<td><input type="checkbox" name="{{ r }}:{{ p }}" aria-label="{{ ROLE_LABELS[r] }}: {{ labels[p] }}" {{ 'checked' if (r, p) in current }}></td>{% endfor %}</tr>{% endfor %}</table>
+<p><button class="btn primary">Save permissions</button></p></form>
+{% endblock %}

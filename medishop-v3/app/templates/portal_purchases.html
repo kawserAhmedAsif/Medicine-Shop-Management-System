@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}My purchases{% endblock %}
+{% block content %}<div class="bar-row"><h1>My purchases</h1></div><div class="card scroll">{% if rows %}<table><tr><th>Invoice</th><th>Date</th><th class="num">Subtotal</th><th>Discount</th><th class="num">Total</th></tr>
+{% for s in rows %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=s.id) }}">{{ s.invoice_no }}</a></td><td>{{ s.sale_date }}</td><td class="num">{{ s.subtotal|money }}</td><td>{{ s.discount|money }}{% if s.discount_pct_bp %} <small>({{ bp_text(s.discount_pct_bp) }})</small>{% endif %}</td><td class="num"><strong>{{ s.total|money }}</strong></td></tr>{% endfor %}</table>{{ pager(pg, 'people.portal_purchases') }}{% else %}<p class="empty">No purchases yet.</p>{% endif %}</div>{% endblock %}

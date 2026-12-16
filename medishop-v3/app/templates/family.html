@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}My family members{% endblock %}
+{% block content %}<div class="bar-row"><div><h1>Employee family members</h1><p class="muted">Register eligible family members. After administration verifies the relationship they receive a membership ID and the employee-family discount.</p></div></div>
+{% if not profile %}<div class="flash error">You do not have an employee profile yet. Ask an administrator to create one.</div>{% else %}
+<div class="card"><h2>Register a family member <small class="muted">(your employee ID: {{ profile.employee_code }})</small></h2>
+<form method="post" class="row-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="full_name" placeholder="Full name" required maxlength="80" aria-label="Full name">
+<select name="relationship" aria-label="Relationship">{% for r in relationships %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}</select><input name="mobile" placeholder="Mobile number" required maxlength="20" aria-label="Mobile"><button class="btn primary small">Submit for verification</button></form></div>
+<div class="card scroll">{% if rows %}<table><tr><th>Name</th><th>Relationship</th><th>Status</th><th>Membership ID</th><th>Note</th></tr>{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.relationship|capitalize }}</td>
+<td><span class="pill {{ 'ok' if r.status == 'verified' else 'warn' if r.status == 'pending' else 'bad' }}">{{ r.status }}</span></td><td>{{ r.membership_id or '-' }}</td><td>{{ r.decision_note or '' }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">No family members registered.</p>{% endif %}</div>{% endif %}{% endblock %}

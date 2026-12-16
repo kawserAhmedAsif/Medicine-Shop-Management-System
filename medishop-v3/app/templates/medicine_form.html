@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} medicine{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/filter-select.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="card narrow"><h1>{{ 'Edit' if editing else 'Add' }} medicine</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="name">Medicine name *</label><input id="name" name="name" required maxlength="100" value="{{ m.name or '' }}">
+<label for="generic_name">Generic name</label><input id="generic_name" name="generic_name" maxlength="100" value="{{ m.generic_name or '' }}">
+<label for="brand">Brand</label><input id="brand" name="brand" maxlength="80" value="{{ m.brand or '' }}">
+<label for="strength">Strength (e.g. 500mg)</label><input id="strength" name="strength" maxlength="40" value="{{ m.strength or '' }}">
+<label for="mfr-filter">Manufacturer</label>
+<input id="mfr-filter" type="search" placeholder="Type to filter manufacturers..." autocomplete="off" aria-controls="manufacturer_id">
+<select id="manufacturer_id" name="manufacturer_id"><option value="">- none -</option>
+{% for mf in manufacturers %}<option value="{{ mf.id }}" {{ 'selected' if m.manufacturer_id|string == mf.id|string }}>{{ mf.name }}</option>{% endfor %}</select>
+{% if m.manufacturer and not m.manufacturer_id %}<small>Previously entered: {{ m.manufacturer }} (pick the matching manufacturer above).</small>{% endif %}
+<label for="dosage_form">Dosage form</label><input id="dosage_form" name="dosage_form" maxlength="40" placeholder="Tablet, Capsule, Syrup..." value="{{ m.dosage_form or '' }}">
+<label for="barcode">Barcode</label><input id="barcode" name="barcode" maxlength="64" value="{{ m.barcode or '' }}">
+<label for="sku">SKU</label><input id="sku" name="sku" maxlength="64" value="{{ m.sku or '' }}">
+<label for="description">Description</label><textarea id="description" name="description" maxlength="500" rows="2">{{ m.description or '' }}</textarea>
+<label for="storage_instructions">Storage instructions</label><input id="storage_instructions" name="storage_instructions" maxlength="200" placeholder="e.g. Store below 25C, keep dry" value="{{ m.storage_instructions or '' }}">
+<label><input type="checkbox" name="rx_required" value="1" {{ 'checked' if m.rx_required }}> Prescription required (POS asks the cashier to confirm the prescription was checked)</label>
+<label for="category_id">Category</label>
+<select id="category_id" name="category_id"><option value="">-</option>
+{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if m.category_id|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select>
+<label for="min_stock">Minimum stock level</label><input id="min_stock" name="min_stock" type="number" min="0" required value="{{ m.min_stock }}">
+<button class="btn primary">Save</button> <a class="btn" href="{{ url_for('inventory.medicines') }}">Cancel</a>
+</form></div>
+{% endblock %}

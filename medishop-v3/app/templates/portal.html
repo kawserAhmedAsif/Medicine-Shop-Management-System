@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from '_ui.html' import icon, pager %}
+{% block title %}My account{% endblock %}
+{% block content %}<div class="banner"><h1>Welcome, {{ cust.full_name.split(' ')[0] }}</h1><p>Customer ID {{ cust.customer_code }}{% if family %} &middot; Membership {{ family.membership_id }}{% endif %}</p></div>
+<div class="stats"><div class="stat accent"><span>Total purchases</span><strong>{{ stats.spent|money }}</strong></div><div class="stat"><span>Invoices</span><strong>{{ stats.invoices }}</strong></div>
+<div class="stat"><span>Discounts received</span><strong>{{ stats.discounts|money }}</strong></div><div class="stat"><span>Your discount</span><strong>{{ entitlement }}</strong></div></div>
+{% if family %}<div class="card"><h2>Employee family membership</h2><p>{{ family.relationship|capitalize }} of <strong>{{ family.employee_name }}</strong> &middot; Membership ID <strong>{{ family.membership_id }}</strong> &middot; <span class="pill {{ 'ok' if family.status == 'verified' else 'bad' }}">{{ family.status }}</span></p></div>{% endif %}
+<div class="grid2"><div class="card scroll"><h2>Recent invoices</h2>{% if recent %}<table><tr><th>Invoice</th><th>Date</th><th class="num">Total</th></tr>{% for s in recent %}<tr><td><a href="{{ url_for('sales.invoice', sale_id=s.id) }}">{{ s.invoice_no }}</a></td><td>{{ s.sale_date[:10] }}</td><td class="num">{{ s.total|money }}</td></tr>{% endfor %}</table>
+<p><a href="{{ url_for('people.portal_purchases') }}">All purchases</a></p>{% else %}<p class="empty">No purchases yet.</p>{% endif %}</div>
+<div class="card"><h2>Notifications</h2>{% if unread %}<ul class="notes">{% for n in unread %}<li><strong>{{ n.title }}</strong> <span class="muted">{{ n.body }}</span></li>{% endfor %}</ul>{% else %}<p class="empty">No new notifications.</p>{% endif %}<p><a href="{{ url_for('notifications.inbox') }}">Notification history</a> &middot; <a href="{{ url_for('people.portal_profile') }}">My profile</a></p></div></div>{% endblock %}

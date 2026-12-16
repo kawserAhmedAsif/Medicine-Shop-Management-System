@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Invoice {{ sale.invoice_no }}{% endblock %}
+{% block content %}
+<div class="card invoice">
+<h1>Invoice {{ sale.invoice_no }}</h1>
+<p>Date: {{ sale.sale_date }} &middot; Cashier: {{ sale.full_name }}{% if sale.customer_name %} &middot; Customer: {{ sale.customer_name }}{% endif %} &middot; Payment: {{ sale.payment_method|capitalize }}</p>
+{% if sale.customer_code %}<p>Customer ID: <strong>{{ sale.customer_code }}</strong>{% if sale.membership_id %} &middot; Membership: <strong>{{ sale.membership_id }}</strong> &middot; Employee family ({{ sale.relationship }} of {{ sale.employee_name }}){% endif %}</p>{% endif %}
+<table><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr>
+{% for i in items %}<tr><td>{{ i.name }} {{ i.strength }}</td><td>{{ i.batch_no }}</td><td>{{ i.expiry_date }}</td><td>{{ i.quantity }}</td><td>{{ i.unit_price|money }}</td><td>{{ (i.quantity * i.unit_price)|money }}</td></tr>{% endfor %}
+<tr><td colspan="5" class="right">Subtotal</td><td>{{ sale.subtotal|money }}</td></tr>
+{% set cat_labels = {'customer': 'General customer discount', 'family': 'Employee family discount', 'promo': 'Promotional discount', 'manual': 'Manual discount', 'approved_exception': 'Approved exceptional discount'} %}
+<tr><td colspan="5" class="right">Discount{% if sale.discount and sale.discount_category in cat_labels %} - {{ cat_labels[sale.discount_category] }}{% if sale.discount_pct_bp %} ({{ bp_text(sale.discount_pct_bp) }}){% endif %}{% endif %}</td><td>-{{ sale.discount|money }}</td></tr>
+{% if sale.tax %}<tr><td colspan="5" class="right">Tax / VAT</td><td>{{ sale.tax|money }}</td></tr>{% endif %}
+<tr><th colspan="5" class="right">Total</th><th>{{ sale.total|money }}</th></tr></table>
+<p class="muted">Thank you. Please check medicine expiry dates before use.</p>
+<p class="noprint"><button class="btn primary" id="print-btn" type="button">Print invoice</button> {% if g.user.role == 'customer' %}<a class="btn" href="{{ url_for('people.portal_purchases') }}">Back</a>{% else %}<a class="btn" href="{{ url_for('sales.sales_list') }}">Back</a>{% endif %}</p>
+</div>
+{% endblock %}
